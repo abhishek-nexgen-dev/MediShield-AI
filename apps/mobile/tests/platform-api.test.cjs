@@ -55,6 +55,18 @@ test('session rejection and optimistic concurrency errors retain their status an
   await assert.rejects(api.review('test-access-token', applicationId, { decision: 'REJECTED', reason: 'Missing details.', expectedVersion: 1 }), matchesError(409, 'VERSION_CONFLICT'));
 });
 
+test('deleting an application sends its version to the protected endpoint', async (context) => {
+  const fetch = context.mock.method(globalThis, 'fetch', async () => Response.json({ data: { deleted: true, applicationId } }));
+  const result = await api.deleteApplication('test-access-token', applicationId, 4);
+  assert.equal(result.deleted, true);
+  const [url, request] = fetch.mock.calls[0].arguments;
+  assert.equal(url, `https://api.example.test/api/v1/platform/hospital-applications/${applicationId}`);
+  assert.equal(request.method, 'DELETE');
+  assert.equal(request.headers.Authorization, 'Bearer test-access-token');
+  assert.equal(request.credentials, 'omit');
+  assert.deepEqual(JSON.parse(request.body), { expectedVersion: 4 });
+});
+
 test('dashboard and application details use authenticated platform endpoints and expose the applicant status', async (context) => {
   const applicant = {
     id: '12345678-1234-4234-8234-123456789def',

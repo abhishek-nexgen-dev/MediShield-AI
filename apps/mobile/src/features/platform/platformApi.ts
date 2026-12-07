@@ -133,7 +133,7 @@ function pageQuery(offset: number, status?: ApplicationStatus) {
 export function createPlatformApi(apiOrigin: string) {
   const base = `${apiOrigin.replace(/\/+$/, '')}/api/v1/platform`;
 
-  async function request<T>(path: string, { token, body, signal }: { token?: string; body?: object; signal?: AbortSignal } = {}) {
+  async function request<T>(path: string, { token, body, signal, method = body ? 'POST' : 'GET' }: { token?: string; body?: object; signal?: AbortSignal; method?: 'GET' | 'POST' | 'DELETE' } = {}) {
     if (!apiOrigin) throw new PlatformApiError(0, 'NOT_CONFIGURED');
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (token) headers.Authorization = `Bearer ${token}`;
@@ -143,7 +143,7 @@ export function createPlatformApi(apiOrigin: string) {
     let response: Response;
     try {
       response = await fetch(base + path, {
-        method: body ? 'POST' : 'GET',
+        method,
         credentials: 'omit',
         cache: 'no-store',
         headers,
@@ -176,6 +176,14 @@ export function createPlatformApi(apiOrigin: string) {
     },
     detail(token: string, id: string, signal?: AbortSignal) {
       return request<ApplicationDetails>(`/hospital-applications/${encodeURIComponent(id)}`, { token, signal });
+    },
+    deleteApplication(token: string, id: string, expectedVersion: number, signal?: AbortSignal) {
+      return request<{ deleted: true; applicationId: string; legalName: string }>(`/hospital-applications/${encodeURIComponent(id)}`, {
+        token,
+        method: 'DELETE',
+        body: { expectedVersion },
+        signal,
+      });
     },
     review(token: string, id: string, input: ReviewInput, signal?: AbortSignal) {
       return request<ReviewResult>(`/hospital-applications/${encodeURIComponent(id)}/review`, {

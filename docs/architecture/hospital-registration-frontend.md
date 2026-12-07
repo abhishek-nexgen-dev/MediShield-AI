@@ -28,9 +28,12 @@ Open `/platform/login` from the web sign-in page. The Super Admin signs in throu
 | `/platform/dashboard` | `GET /api/v1/platform/dashboard` and the first application page for recent applications |
 | `/platform/hospital-applications` | `GET /api/v1/platform/hospital-applications?limit=10&offset=0`, with pagination and an optional status filter |
 | `/platform/hospital-applications/:applicationId` | `GET /api/v1/platform/hospital-applications/:applicationId`, including the linked applicant account |
+| Delete action on the applications list | `DELETE /api/v1/platform/hospital-applications/:applicationId` with the listed `expectedVersion` |
 | Review action on application detail | `POST /api/v1/platform/hospital-applications/:applicationId/review` |
 
 The reviewer selects a decision, supplies a reason, and confirms. The request includes the loaded `expectedVersion`. On a conflict or an unconfirmed write, the reviewer refreshes the application before retrying. Approval updates the visible applicant account status. Approval and rejection can trigger applicant emails on the backend. Use an isolated service with outbound mail disabled for testing.
+
+The eye action opens application details. The trash action opens a confirmation and is disabled for provisioned applications. A confirmed deletion removes the application from the queue and dashboard counts while preserving its audit history. If the application changed or the result is uncertain, use **Refresh applications** before trying again.
 
 ## Local setup
 

@@ -24,7 +24,7 @@ Role `PLATFORM_ADMIN`. The application review workspace is web-only and requires
 | --- | --- | --- | --- |
 | Super Admin sign-in | `/platform/login` | Available | Starts a platform session through the dedicated sign-in API. |
 | Platform dashboard | `/platform/dashboard` | Available | Sign-in landing page with API totals, recent applications, and hospital status. |
-| Hospital applications | `/platform/hospital-applications` | Available | Lists applications in pages of 10 and filters them by status. |
+| Hospital applications | `/platform/hospital-applications` | Available | Lists and filters applications in pages of 10. The Actions column opens application details or removes unprovisioned applications after confirmation. |
 | Application details and decision | `/platform/hospital-applications/[applicationId]` | Available | Shows the application, submitted contact, applicant account, status, and version. Records a review decision and reason. |
 | Platform accounts | `/platform/users` | Planned | Account review, moderation, and restoration. |
 | Platform audit | `/platform/audit` | Planned | Review platform audit events. |
