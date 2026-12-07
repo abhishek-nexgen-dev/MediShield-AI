@@ -13,6 +13,24 @@ export const applicationStatuses = {
 
 export type ApplicationStatus = keyof typeof applicationStatuses;
 
+export const applicantStatuses = {
+  PENDING: 'Pending',
+  ACTIVE: 'Active',
+  SUSPENDED: 'Suspended',
+  BANNED: 'Banned',
+  CLOSED: 'Closed',
+};
+
+export type ApplicantStatus = keyof typeof applicantStatuses;
+
+export type Applicant = {
+  id: string;
+  email: string | null;
+  displayName: string;
+  status: ApplicantStatus;
+  requestedRole: string;
+};
+
 export const hospitalStatuses = {
   SETUP_PENDING: 'Setup pending',
   ACTIVE: 'Active',
@@ -68,35 +86,7 @@ export type ApplicationDetails = ApplicationSummary & {
   postal_code: string | null;
   timezone: string;
   decided_at: string | null;
-};
-
-export type HospitalSummary = {
-  id: string;
-  code: string;
-  legal_name: string;
-  display_name: string | null;
-  city: string | null;
-  state: string | null;
-  status: HospitalStatus;
-  version: number;
-  activated_at: string | null;
-  created_at: string;
-};
-
-export type HospitalDetails = HospitalSummary & {
-  application_id: string | null;
-  business_reference: string | null;
-  registration_authority: string | null;
-  contact_email: string | null;
-  contact_phone: string | null;
-  website_url: string | null;
-  address_line1: string | null;
-  address_line2: string | null;
-  postal_code: string | null;
-  country_code: string | null;
-  timezone: string | null;
-  archived_at: string | null;
-  updated_at: string;
+  applicant?: Applicant;
 };
 
 export type PlatformPage<T> = { items: T[]; limit: number; offset: number; total?: number };
@@ -104,7 +94,8 @@ export type PlatformPage<T> = { items: T[]; limit: number; offset: number; total
 export type ReviewInput = { decision: ReviewDecision; reason: string; expectedVersion: number };
 export type ReviewResult = {
   application: Pick<ApplicationDetails, 'id' | 'status' | 'version' | 'decided_at'>;
-  hospital?: { id: string; code: string };
+  applicantStatus?: ApplicantStatus;
+  hospital?: { code: string };
   emailNotification?: { sent: boolean; reason?: string };
 };
 
@@ -133,7 +124,7 @@ export function isReviewable(status: ApplicationStatus) {
   return status !== 'PROVISIONED' && status !== 'REJECTED' && status !== 'WITHDRAWN';
 }
 
-function pageQuery(offset: number, status?: ApplicationStatus | HospitalStatus) {
+function pageQuery(offset: number, status?: ApplicationStatus) {
   const params = new URLSearchParams({ limit: String(platformPageSize), offset: String(offset) });
   if (status) params.set('status', status);
   return params;
@@ -192,12 +183,6 @@ export function createPlatformApi(apiOrigin: string) {
         body: { ...input, reason: input.reason.trim() },
         signal,
       });
-    },
-    hospitals(token: string, offset: number, status?: HospitalStatus, signal?: AbortSignal) {
-      return request<PlatformPage<HospitalSummary>>(`/hospitals?${pageQuery(offset, status)}`, { token, signal });
-    },
-    hospital(token: string, id: string, signal?: AbortSignal) {
-      return request<HospitalDetails>(`/hospitals/${encodeURIComponent(id)}`, { token, signal });
     },
   };
 }

@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { secondaryButton } from '@/features/home/styles';
 
 import { usePlatform } from './PlatformLayout';
-import { applicationStatuses, hospitalStatuses, platformPageSize, type ApplicationStatus, type HospitalStatus, type PlatformPage } from './platformApi';
+import { applicantStatuses, applicationStatuses, hospitalStatuses, platformPageSize, type ApplicantStatus, type ApplicationStatus, type HospitalStatus, type PlatformPage } from './platformApi';
 
 export const panel = 'rounded-2xl border border-border bg-surface';
 export const control = 'min-h-11 w-full rounded-lg border border-control bg-surface px-3 py-2 text-sm text-ink';
@@ -16,15 +16,15 @@ export function DisplayDate({ value }: { value: string | null }) {
   return <time dateTime={value}>{dateFormatter.format(date)} UTC</time>;
 }
 
-const labels = { ...applicationStatuses, ...hospitalStatuses };
-type Status = ApplicationStatus | HospitalStatus;
+const labels = { ...applicationStatuses, ...hospitalStatuses, ...applicantStatuses };
+type Status = ApplicationStatus | HospitalStatus | ApplicantStatus;
 const positive = 'bg-accent text-on-accent';
 const pending = 'bg-[light-dark(#fff4da,#3e3017)] text-[color:light-dark(#834609,#fcd896)]';
 const closed = 'bg-[light-dark(#fcebee,#442529)] text-[color:light-dark(#9f2441,#ffb5c6)]';
 const statusStyles: Partial<Record<Status, string>> = {
   ACTIVE: positive, APPROVED: positive, PROVISIONED: positive,
-  SUBMITTED: pending, UNDER_REVIEW: pending, NEEDS_CHANGES: pending, SETUP_PENDING: pending, RESTRICTED: pending,
-  REJECTED: closed, WITHDRAWN: closed, SUSPENDED: closed,
+  SUBMITTED: pending, UNDER_REVIEW: pending, NEEDS_CHANGES: pending, SETUP_PENDING: pending, RESTRICTED: pending, PENDING: pending,
+  REJECTED: closed, WITHDRAWN: closed, SUSPENDED: closed, BANNED: closed, CLOSED: closed,
 };
 
 export function StatusLabel({ status }: { status: Status }) {

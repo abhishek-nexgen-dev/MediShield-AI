@@ -54,8 +54,7 @@ function ApplicationReview({ record, token, refresh }: { record: ApplicationDeta
   const pending = useRef<AbortController | null>(null);
   const recordStatus = outcome?.application.status ?? record.status;
   const version = outcome?.application.version ?? record.version;
-  // The hospital endpoint also accepts the application ID for an existing provisioned record.
-  const hospitalId = outcome?.hospital?.id || (recordStatus === 'PROVISIONED' ? record.id : undefined);
+  const applicant = record.applicant;
   const notification = recordStatus === 'PROVISIONED' || recordStatus === 'REJECTED' ? outcome?.emailNotification : undefined;
 
   useEffect(() => () => pending.current?.abort(), []);
@@ -102,10 +101,7 @@ function ApplicationReview({ record, token, refresh }: { record: ApplicationDeta
   return (
     <>
       <PageHeading title={record.display_name || record.legal_name} description="Application details and decision">
-        <div className="flex flex-wrap items-center gap-2">
-          <StatusLabel status={recordStatus} />
-          {hospitalId ? <PublicLink href={{ pathname: '/platform/hospitals/[hospitalId]', params: { hospitalId } }} className={secondaryButton}>View hospital</PublicLink> : null}
-        </div>
+        <StatusLabel status={recordStatus} />
       </PageHeading>
       <dl className={`${panel} grid gap-4 p-4 text-sm sm:grid-cols-[minmax(0,2fr)_auto_auto_auto] sm:gap-6 sm:p-5`}>
         <div><dt className="font-semibold text-secondary">Application ID</dt><dd className="mt-1 break-all">{record.id}</dd></div>
@@ -117,11 +113,25 @@ function ApplicationReview({ record, token, refresh }: { record: ApplicationDeta
         <div className="grid min-w-0 gap-5">
           <DetailsSection title="Hospital details" fields={[
             ['Legal name', record.legal_name], ['Display name', record.display_name], ['Registration number', record.business_reference], ['Registration authority', record.registration_authority],
-            ['Address', [record.address_line1, record.address_line2].filter(Boolean).join(', ')], ['Location', [record.city, record.state, record.postal_code, record.country_code].filter(Boolean).join(', ')], ['Time zone', record.timezone],
+            ['Address', [record.address_line1, record.address_line2].filter(Boolean).join(', ')], ['Postal code', record.postal_code],
+            ['City', record.city], ['State or region', record.state], ['Country code', record.country_code], ['Time zone', record.timezone],
+            ['Created', <DisplayDate key="created" value={record.created_at} />],
           ]} />
           <DetailsSection title="Admin contact" fields={[
-            ['Full name', record.contact_name], ['Email', record.contact_email], ['Phone', record.contact_phone], ['Requested role', record.requested_role === 'HOSPITAL_ADMIN' ? 'Hospital Admin' : record.requested_role],
+            ['Contact name', record.contact_name], ['Contact email', record.contact_email], ['Phone', record.contact_phone], ['Requested role', record.requested_role],
           ]} />
+          {applicant ? (
+            <DetailsSection title="Applicant account" fields={[
+              ['Applicant ID', <span key="applicant-id" className="break-all">{applicant.id}</span>], ['Display name', applicant.displayName],
+              ['Email', applicant.email], ['Account status', <StatusLabel key="account-status" status={outcome?.applicantStatus ?? applicant.status} />],
+              ['Requested role', applicant.requestedRole],
+            ]} />
+          ) : (
+            <section className={`${panel} p-4 sm:p-5`}>
+              <h2 className="text-base font-semibold">Applicant account</h2>
+              <p className="mt-2 text-sm text-secondary">Applicant account details are unavailable.</p>
+            </section>
+          )}
         </div>
         <section aria-labelledby="review-heading" className={`${panel} min-w-0 overflow-hidden`}>
           <h2 id="review-heading" className="border-b border-border bg-subtle px-4 py-3.5 text-base font-semibold sm:px-5">Review application</h2>

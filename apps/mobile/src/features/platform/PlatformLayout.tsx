@@ -13,12 +13,10 @@ import { accessTokenExpiry, createPlatformApi, PlatformApiError, type PlatformSe
 export const platformApi = createPlatformApi(apiOrigin);
 export const dashboardPath = '/platform/dashboard';
 export const applicationsPath = '/platform/hospital-applications';
-export const hospitalsPath = '/platform/hospitals';
 
 const navigation = [
   { href: dashboardPath, label: 'Dashboard' },
   { href: applicationsPath, label: 'Hospital applications' },
-  { href: hospitalsPath, label: 'Hospitals' },
 ] as const;
 
 const shellWidth = 'mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8';

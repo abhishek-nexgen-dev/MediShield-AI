@@ -27,12 +27,10 @@ Open `/platform/login` from the web sign-in page. The Super Admin signs in throu
 | --- | --- |
 | `/platform/dashboard` | `GET /api/v1/platform/dashboard` and the first application page for recent applications |
 | `/platform/hospital-applications` | `GET /api/v1/platform/hospital-applications?limit=10&offset=0`, with pagination and an optional status filter |
-| `/platform/hospital-applications/:applicationId` | `GET /api/v1/platform/hospital-applications/:applicationId` |
+| `/platform/hospital-applications/:applicationId` | `GET /api/v1/platform/hospital-applications/:applicationId`, including the linked applicant account |
 | Review action on application detail | `POST /api/v1/platform/hospital-applications/:applicationId/review` |
-| `/platform/hospitals` | `GET /api/v1/platform/hospitals?limit=10&offset=0`, with pagination and an optional status filter |
-| `/platform/hospitals/:hospitalId` | `GET /api/v1/platform/hospitals/:hospitalId` |
 
-The reviewer selects a decision, supplies a reason, and confirms. The request includes the loaded `expectedVersion`. On a conflict or an unconfirmed write, the reviewer refreshes the application before retrying. Approval and rejection can trigger applicant emails on the backend. A provisioned application links to its hospital profile. After reloading an approved application, the link can use the application ID, which the hospital API also accepts for lookup. Use an isolated service with outbound mail disabled for testing.
+The reviewer selects a decision, supplies a reason, and confirms. The request includes the loaded `expectedVersion`. On a conflict or an unconfirmed write, the reviewer refreshes the application before retrying. Approval updates the visible applicant account status. Approval and rejection can trigger applicant emails on the backend. Use an isolated service with outbound mail disabled for testing.
 
 ## Local setup
 

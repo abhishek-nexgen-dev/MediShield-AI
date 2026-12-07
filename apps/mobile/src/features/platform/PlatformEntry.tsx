@@ -15,15 +15,6 @@ export function PlatformApplications() {
 export function PlatformApplication() {
   return null;
 }
-
 export function PlatformDashboard() {
-  return null;
-}
-
-export function PlatformHospitals() {
-  return null;
-}
-
-export function PlatformHospital() {
   return null;
 }

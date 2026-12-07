@@ -4,7 +4,7 @@ import { PublicLink } from '@/components/layout/PublicLink';
 import { Icon } from '@/features/home/Icon';
 import { primaryButton, secondaryButton } from '@/features/home/styles';
 
-import { applicationsPath, hospitalsPath, platformApi, usePlatform } from './PlatformLayout';
+import { applicationsPath, platformApi, usePlatform } from './PlatformLayout';
 import { PlatformSignIn } from './PlatformLogin';
 import { hospitalStatuses, type HospitalStatus, type PlatformDashboardData } from './platformApi';
 import { DisplayDate, PageHeading, panel, StatusLabel, usePlatformResource } from './ui';
@@ -76,9 +76,8 @@ function Dashboard({ token }: { token: string }) {
           ) : null}
         </section>
         <section className={`${panel} overflow-hidden`} aria-labelledby="hospital-status-heading">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4 sm:px-5">
+          <div className="border-b border-border p-4 sm:px-5">
             <h2 id="hospital-status-heading" className="text-lg font-semibold">Hospital status</h2>
-            <PublicLink href={hospitalsPath} className={secondaryButton}>View hospitals</PublicLink>
           </div>
           {data ? (
             <dl className="divide-y divide-border px-4 sm:px-5">

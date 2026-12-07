@@ -55,27 +55,30 @@ test('session rejection and optimistic concurrency errors retain their status an
   await assert.rejects(api.review('test-access-token', applicationId, { decision: 'REJECTED', reason: 'Missing details.', expectedVersion: 1 }), matchesError(409, 'VERSION_CONFLICT'));
 });
 
-test('dashboard and hospital directory use the authenticated platform endpoints', async (context) => {
-  const hospitalId = '12345678-1234-4234-8234-123456789def';
+test('dashboard and application details use authenticated platform endpoints and expose the applicant status', async (context) => {
+  const applicant = {
+    id: '12345678-1234-4234-8234-123456789def',
+    email: 'fictional-applicant@example.test',
+    displayName: 'Fictional Applicant',
+    status: 'PENDING',
+    requestedRole: 'HOSPITAL_ADMIN',
+  };
   const responses = [
     Response.json({ data: { hospitalsByStatus: { ACTIVE: 1 }, applicationsByStatus: { SUBMITTED: 2 }, usersByStatus: {} } }),
-    Response.json({ data: { items: [{ id: hospitalId }], offset: 10, limit: 10, total: 11 } }),
-    Response.json({ data: { id: hospitalId, application_id: applicationId, status: 'ACTIVE' } }),
-    Response.json({ error: { code: 'HOSPITAL_NOT_FOUND' } }, { status: 404 }),
+    Response.json({ data: { id: applicationId, status: 'SUBMITTED', version: 1, applicant } }),
+    Response.json({ data: { application: { id: applicationId, status: 'PROVISIONED', version: 2 }, applicantStatus: 'ACTIVE' } }),
   ];
   const fetch = context.mock.method(globalThis, 'fetch', async () => responses.shift());
 
   assert.equal((await api.dashboard('test-access-token')).hospitalsByStatus.ACTIVE, 1);
-  assert.equal((await api.hospitals('test-access-token', 10, 'ACTIVE')).items[0].id, hospitalId);
-  assert.equal((await api.hospital('test-access-token', hospitalId)).application_id, applicationId);
-  await assert.rejects(api.hospital('test-access-token', applicationId), { status: 404, code: 'HOSPITAL_NOT_FOUND' });
+  assert.deepEqual((await api.detail('test-access-token', applicationId)).applicant, applicant);
+  assert.equal((await api.review('test-access-token', applicationId, { decision: 'APPROVED', reason: 'Verified details.', expectedVersion: 1 })).applicantStatus, 'ACTIVE');
 
   const prefix = 'https://api.example.test/api/v1/platform';
   assert.deepEqual(fetch.mock.calls.map((call) => call.arguments[0]), [
-    `${prefix}/dashboard`, `${prefix}/hospitals?limit=10&offset=10&status=ACTIVE`, `${prefix}/hospitals/${hospitalId}`, `${prefix}/hospitals/${applicationId}`,
+    `${prefix}/dashboard`, `${prefix}/hospital-applications/${applicationId}`, `${prefix}/hospital-applications/${applicationId}/review`,
   ]);
   for (const call of fetch.mock.calls) {
-    assert.equal(call.arguments[1].method, 'GET');
     assert.equal(call.arguments[1].headers.Authorization, 'Bearer test-access-token');
   }
 });
