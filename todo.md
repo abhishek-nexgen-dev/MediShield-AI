@@ -1,23 +1,65 @@
-# Delivery backlog
+# Frontend delivery to-do
 
-[README](README.md) · [Setup](setup.md) · [Architecture](folder-structure.md) · [Security](security.md)
+[README](README.md) · [Setup](setup.md) · [Frontend routes](docs/architecture/frontend-routes.md) · [Architecture](folder-structure.md) · [Security](security.md)
 
-Checked items reflect the current repository. Close each remaining item with a reproducible command, test result, or review artifact.
+Checked items reflect what is implemented for the scope described. A checked **Preview** item is complete as a demo with synthetic data. The live integration has its own unchecked task. Backend dependencies are listed with the frontend tasks that need them.
+
+## Completed frontend work
+
+- [x] Build the public homepage and hospital registration. The two-step registration form validates input with Zod, sends the application to the backend, and displays its reference.
+- [x] Build Super Admin sign-in and the platform dashboard with live totals and recent applications.
+- [x] Build the Super Admin applications queue with status filtering, pagination, and a View action.
+- [x] Show application details, submitted contact, and applicant account. Support review decisions with a reason and version check, and display the updated applicant status after approval.
+- [x] Add confirmed deletion for unprovisioned applications. The queue refreshes after deletion and the backend keeps review and audit history. See the [onboarding integration guide](docs/architecture/hospital-registration-frontend.md#super-admin-review).
+- [x] **Preview.** Build the public sign-in and password recovery forms.
+- [x] **Preview.** Build the web patient dashboard with synthetic visits and vitals, medical records with sample PDFs, medications grouped by hospital with a demo detail QR, and discharge summaries. See the [setup and verification guide](setup.md).
 
 ## Foundation
 
 - [x] Bootstrap Expo Router and TypeScript with Home and Explore routes.
 - [x] Move the Expo starter into `apps/mobile`, share the pnpm lockfile at the root, and scaffold feature directories for mobile, web, and the API.
 - [x] Verify workspace installation, Home and Explore HTTP responses, web export, and native configuration loading. See the [verification baseline](setup.md#verification-baseline).
-- [x] Build the public homepage and resolve the starter web tab ref mismatch.
-- [ ] Add CI for frozen installation, type checking, lint, and web export.
-- [ ] Choose the browser stack and define initial API contracts, organization and encounter scopes, audit events, database migrations, and seed data.
+- [x] Resolve the starter web tab ref mismatch and use Expo Router for the current web UI and React Native app.
+- [ ] Add CI for frozen installation, TypeScript, lint, frontend regression tests, and production web export.
+
+## Next milestone from staff sign-in to patient admission
+
+Complete these tasks in order. The first task is **Connect staff sign-in and restore the selected hospital session**.
+
+1. [ ] **Connect staff sign-in and restore the selected hospital session.** Use the existing `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, refresh, and sign-out APIs. Handle users with one or multiple authorized hospital memberships and send each role to the correct workspace. Verify invalid credentials, expired sessions, and selection of an authorized hospital.
+2. [ ] **Build the hospital dashboard.** Show active admissions, occupancy, available beds, and recent activity for the selected hospital. Use the existing hospital profile API for identity and add a hospital-scoped dashboard API for the totals. Verify empty, loading, error, and hospital-switch states with two fictional hospitals.
+3. [ ] **Build patient search and patient details for reception.** Add lookup by hospital patient ID or MRN and show the information staff need to verify a match. Depends on hospital-scoped patient search and detail APIs. Verify known, missing, ambiguous, and out-of-scope records.
+4. [ ] **Build Create Patient.** Add a validated demographic and contact form that returns a patient ID and can continue to admission. Depends on a patient creation API with duplicate handling. Verify successful creation and a possible duplicate that requires staff review.
+5. [ ] **Build the ward and bed availability views.** Let staff see ward occupancy, available beds, and beds out of service. Depends on ward and bed APIs and repeatable test fixtures. Verify availability changes and the absence of any available bed.
+6. [ ] **Build Admit Patient and the active admissions list.** Use a verified patient ID, select an available bed, and show the new admission ID. Depends on admission create and list APIs with an atomic bed assignment. Verify successful admission, duplicate submission, an occupied-bed conflict, and cross-hospital access denial. Test two authorized staff submitting admissions for different patients to the same bed at the same time. Confirm that exactly one admission and bed assignment are saved, and that the other staff member is prompted to refresh availability.
+7. [ ] **Add admission wristband printing and reprinting.** Use an admission-scoped wristband reference from the backend and support reprinting from the admission detail. Verify that a reprint resolves to the same authorized admission.
+
+## Follow-on milestone from admission to the patient portal
+
+- [ ] **Build transfer, discharge, and visit history.** Add admission details, bed transfer, discharge, and summary release. Depends on admission detail and lifecycle APIs. Verify that transfer and discharge close the previous bed assignment and preserve visit history for authorized staff. After discharge, verify a bed in cleaning stays unavailable for a new admission until staff mark it ready.
+- [ ] **Connect verified patient sign-in and record linking.** Replace the demo session with patient account verification and a link to the correct hospital record. Depends on patient authentication and record-linking APIs. Verify unlinked accounts and rejection of access to another patient's record.
+- [ ] **Connect the patient dashboard and visit history.** Replace synthetic visits and dashboard totals with data scoped to the verified patient. Test a patient with no visits, an active admission, and a released discharge summary.
+- [ ] **Connect medical records, prescriptions, and discharge summaries.** Replace sample files and medication history with released records from patient-scoped APIs. Verify that a patient can download a released document and an unreleased document stays unavailable.
+- [ ] **Build patient sharing and correction requests.** Connect caregiver grants and revocation, and let patients request corrections to released records. Depends on grant and correction APIs. Verify expired and revoked access. Keep the demo sharing form labeled until the live flow is complete.
+
+## Remaining frontend workspaces
+
+- [ ] **Hospital administration.** Build setup, department and ward management, bed configuration, staff invitations and credential review, device assignment, and hospital audit views. Connect hospital-scoped administrative endpoints as each screen is picked up.
+- [ ] **Reception and ward operations.** Build the walk-in queue, admission follow-up, ward task queue, and bed readiness views. Verify each role only sees its assigned actions and records.
+- [ ] **Doctor, nurse, and lab workspaces.** Build assigned-patient worklists and connect the medication, vital signs, alert, report, and handoff workflows below. Verify assignment and admission permissions in each workflow.
+- [ ] **Account recovery.** Connect the preview form to password recovery and reset. Verify expired or invalid tokens and a completed sign-in after reset.
+- [ ] **Super Admin follow-ups.** Build accounts, audit, and settings screens where supported by the platform API. Verify access with platform and hospital accounts.
+
+## When a frontend task is ready
+
+1. Pick one unchecked task and confirm its API dependencies, role access, and test data. Use [Frontend routes](docs/architecture/frontend-routes.md) for route status.
+2. Implement the screen and connect its API. Test the successful path and the relevant validation, authorization, or conflict cases with fictional records.
+3. Run the frontend tests, TypeScript, lint, and production web export with the [setup commands](setup.md). For a new or updated API integration, run the affected backend tests and verify the end-to-end flow against an isolated backend. Record the verification and then check off the task.
 
 ## Prototype synthetic workflows
 
 Work through these in order so each demo step has the data it needs.
 
-- [ ] **Register a patient and start an encounter.** Seed two organizations with fictional patients and mock identity aliases. Staff can find or create a record and print a wristband QR. Use an explicit review step when identity matches are ambiguous.
 - [ ] **Reserve and confirm a scheduled dose.** Require patient and medication matches and an active order. Concurrent scans may reserve the dose once. A retry after a lost response returns the existing result and a replay cannot create a second administration. Cover wrong patient, wrong product, expired reservation, and offline status.
 - [ ] **Stream readings and acknowledge an alert.** Run a repeatable Python simulation, then optionally use an ESP32/MAX30102 node. Log a synthetic deterioration event. Verify duplicate messages, stale readings, escalation after timeout, acknowledgment, and visibility of delivery failures.
 - [ ] **Capture notes and review reports.** Prepare two or three digital reports and one paper example. Show the source beside uncertain fields. Ask staff to confirm the patient, time, and content of Hindi, Hinglish, and English voice drafts.
