@@ -566,6 +566,7 @@ The planned deployment uses Docker Compose locally, a web hosting platform for t
 | Document | Purpose |
 | --- | --- |
 | [README.md](README.md) | Project overview and onboarding guide |
+| [Frontend pages and routes](docs/architecture/frontend-routes.md) | Current and planned routes for each role |
 | [implementation_plan_v2.md](implementation_plan_v2.md) | Master development specification: modules, APIs, data design, screens, roadmap and tests |
 | `design.md` (planned) | Detailed architecture, schemas and sequence diagrams |
 | `agent.md` (planned) | AI, RAG, speech and research architecture |

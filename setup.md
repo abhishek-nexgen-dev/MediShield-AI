@@ -1,6 +1,6 @@
 # Local development setup
 
-[README](README.md) · [Architecture](folder-structure.md) · [Backlog](todo.md) · [Security](security.md)
+[README](README.md) · [Architecture](folder-structure.md) · [Frontend routes](docs/architecture/frontend-routes.md) · [Backlog](todo.md) · [Security](security.md)
 
 These steps run the public homepage on web and in the native Home tab in [`apps/mobile`](apps/mobile). The homepage needs no environment file, database, cloud account, or device credentials.
 
@@ -23,7 +23,7 @@ pnpm install --frozen-lockfile
 pnpm web
 ```
 
-Open the URL printed in the terminal. Verify that the MediShield AI homepage displays the synthetic ward dashboard. Try the theme selector and FAQ. Open Log In and Register Hospital from the homepage, then follow Forgot password? from the sign-in page. Use sample values to check validation and the prototype submission messages. Use `/explore` to check the starter Explore route. Stop the dev server with Ctrl+C.
+Open the URL printed in the terminal. Verify that the MediShield AI homepage displays the synthetic ward dashboard. Try the theme selector and FAQ. Open Log In from the homepage, then follow Forgot password? from the sign-in page. Use sample values to check validation and the prototype submission messages. Open Register Hospital to try the two-step form and follow the [frontend setup for live submission](docs/architecture/hospital-registration-frontend.md). Use `/explore` to check the starter Explore route. Stop the dev server with Ctrl+C.
 
 On Android or iOS, open the **Home** tab to see the same project content in a native layout. The native homepage follows your device theme. If an existing development session still shows the Expo welcome screen, reload the app after restarting Metro with `pnpm start --clear`.
 

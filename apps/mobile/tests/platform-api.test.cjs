@@ -1,0 +1,89 @@
+const assert = require('node:assert/strict');
+const test = require('node:test');
+
+const { accessTokenExpiry, createPlatformApi, isReviewable, PlatformApiError } = require('../src/features/platform/platformApi.ts');
+
+const api = createPlatformApi('https://api.example.test/');
+const applicationId = '12345678-1234-4234-8234-123456789abc';
+const user = { email: 'admin@example.test', displayName: 'Test Admin', role: 'PLATFORM_ADMIN' };
+
+test('platform login uses its own endpoint and retains only the access token', async (context) => {
+  const fetch = context.mock.method(globalThis, 'fetch', async () => (
+    Response.json({ data: { accessToken: 'test-access-token', refreshToken: 'test-refresh-token', user } })
+  ));
+  const result = await api.login(' admin@example.test ', ' test password ');
+  assert.deepEqual(result, { accessToken: 'test-access-token', user });
+  const [url, request] = fetch.mock.calls[0].arguments;
+  assert.equal(url, 'https://api.example.test/api/v1/platform/auth/login');
+  assert.equal(request.method, 'POST');
+  assert.equal(request.credentials, 'omit');
+  assert.equal(request.headers.Authorization, undefined);
+  assert.deepEqual(JSON.parse(request.body), { email: 'admin@example.test', password: ' test password ' });
+});
+
+test('list, detail, and review use the current bearer token and application version', async (context) => {
+  const fetch = context.mock.method(globalThis, 'fetch', async () => Response.json({ data: {} }));
+  await api.list('test-access-token', 0);
+  await api.list('test-access-token', 10, 'SUBMITTED');
+  await api.detail('test-access-token', applicationId);
+  await api.review('test-access-token', applicationId, { decision: 'APPROVED', reason: ' Verified details. ', expectedVersion: 3 });
+
+  const prefix = 'https://api.example.test/api/v1/platform/hospital-applications';
+  assert.deepEqual(fetch.mock.calls.map((call) => call.arguments[0]), [
+    `${prefix}?limit=10&offset=0`, `${prefix}?limit=10&offset=10&status=SUBMITTED`, `${prefix}/${applicationId}`, `${prefix}/${applicationId}/review`,
+  ]);
+  for (const call of fetch.mock.calls) {
+    const request = call.arguments[1];
+    assert.equal(request.headers.Authorization, 'Bearer test-access-token');
+    assert.equal(request.cache, 'no-store');
+    assert.equal(request.credentials, 'omit');
+  }
+  assert.deepEqual(JSON.parse(fetch.mock.calls[3].arguments[1].body), { decision: 'APPROVED', reason: 'Verified details.', expectedVersion: 3 });
+});
+
+test('session rejection and optimistic concurrency errors retain their status and code', async (context) => {
+  const responses = [
+    Response.json({ data: { accessToken: 'test-access-token', user: { ...user, role: 'HOSPITAL_ADMIN' } } }),
+    Response.json({ error: { code: 'TOKEN_REVOKED' } }, { status: 401 }),
+    Response.json({ error: { code: 'VERSION_CONFLICT' } }, { status: 409 }),
+  ];
+  context.mock.method(globalThis, 'fetch', async () => responses.shift());
+
+  const matchesError = (status, code) => (error) => error instanceof PlatformApiError && error.status === status && error.code === code;
+  await assert.rejects(api.login('admin@example.test', 'test password'), matchesError(403, 'FORBIDDEN'));
+  await assert.rejects(api.detail('test-access-token', applicationId), matchesError(401, 'TOKEN_REVOKED'));
+  await assert.rejects(api.review('test-access-token', applicationId, { decision: 'REJECTED', reason: 'Missing details.', expectedVersion: 1 }), matchesError(409, 'VERSION_CONFLICT'));
+});
+
+test('dashboard and hospital directory use the authenticated platform endpoints', async (context) => {
+  const hospitalId = '12345678-1234-4234-8234-123456789def';
+  const responses = [
+    Response.json({ data: { hospitalsByStatus: { ACTIVE: 1 }, applicationsByStatus: { SUBMITTED: 2 }, usersByStatus: {} } }),
+    Response.json({ data: { items: [{ id: hospitalId }], offset: 10, limit: 10, total: 11 } }),
+    Response.json({ data: { id: hospitalId, application_id: applicationId, status: 'ACTIVE' } }),
+    Response.json({ error: { code: 'HOSPITAL_NOT_FOUND' } }, { status: 404 }),
+  ];
+  const fetch = context.mock.method(globalThis, 'fetch', async () => responses.shift());
+
+  assert.equal((await api.dashboard('test-access-token')).hospitalsByStatus.ACTIVE, 1);
+  assert.equal((await api.hospitals('test-access-token', 10, 'ACTIVE')).items[0].id, hospitalId);
+  assert.equal((await api.hospital('test-access-token', hospitalId)).application_id, applicationId);
+  await assert.rejects(api.hospital('test-access-token', applicationId), { status: 404, code: 'HOSPITAL_NOT_FOUND' });
+
+  const prefix = 'https://api.example.test/api/v1/platform';
+  assert.deepEqual(fetch.mock.calls.map((call) => call.arguments[0]), [
+    `${prefix}/dashboard`, `${prefix}/hospitals?limit=10&offset=10&status=ACTIVE`, `${prefix}/hospitals/${hospitalId}`, `${prefix}/hospitals/${applicationId}`,
+  ]);
+  for (const call of fetch.mock.calls) {
+    assert.equal(call.arguments[1].method, 'GET');
+    assert.equal(call.arguments[1].headers.Authorization, 'Bearer test-access-token');
+  }
+});
+
+test('terminal decisions disable further review and JWT expiry is read as milliseconds', () => {
+  assert.equal(isReviewable('UNDER_REVIEW'), true);
+  for (const status of ['PROVISIONED', 'REJECTED', 'WITHDRAWN']) assert.equal(isReviewable(status), false);
+  const payload = Buffer.from(JSON.stringify({ exp: 1900000000 })).toString('base64url');
+  assert.equal(accessTokenExpiry(`test.${payload}.test`), 1900000000000);
+  assert.equal(accessTokenExpiry('invalid'), undefined);
+});
