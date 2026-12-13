@@ -7,6 +7,13 @@ import { AccountField, accountLinkStyle, accountPrimaryStyle, accountPrimaryText
 export type AccountMode = 'login' | 'recovery' | 'hospital';
 
 export const accountPages = {
+  staff: {
+    title: 'Hospital staff sign-in',
+    description: 'Use your hospital staff account to open your workspace.',
+    sidebarTitle: 'Hospital staff workspace',
+    sidebarText: 'Access the workspace assigned to you by your hospital.',
+    submit: 'Sign in',
+  },
   login: {
     title: 'Sign in to your workspace',
     description: 'Enter your email and password to access MediShield AI.',

@@ -10,10 +10,10 @@ Use this reference to find existing Expo Router pages and plan the remaining scr
 | --- | --- | --- | --- |
 | Home | `/` | Available | Public project homepage and entry links. The dashboard shown here is illustrative. |
 | Explore | `/explore` | Available | Expo starter screen. |
-| General sign-in | `/login` | Preview | Staff and patient sign-in entry. On web, links to Super Admin sign-in. |
+| Hospital staff sign-in | `/login` | Available on web | Sign in with an active hospital assignment. Links to the separate Super Admin sign-in. Native sign-in is a preview. |
 | Password recovery | `/forgot-password` | Preview | Request form. Password reset and account verification still need an end-to-end flow. |
 | Hospital registration | `/register-hospital` | Available | Hospital details and admin contact. Submits an onboarding application and shows its reference. |
-| Workspace and hospital selection | Path to be assigned | Planned | Select an authorized role or hospital after sign-in. |
+| Staff hospital selection | `/login` and `/staff/[workspace]` | Available on web | Staff with more than one active hospital choose from their memberships. They can switch from the workspace. |
 | Staff invitation and verification | Path to be assigned | Planned | Accept an invitation and complete account verification. |
 
 ## Super Admin
@@ -29,6 +29,19 @@ Role `PLATFORM_ADMIN`. The application review workspace is web-only and requires
 | Platform accounts | `/platform/users` | Planned | Account review, moderation, and restoration. |
 | Platform audit | `/platform/audit` | Planned | Review platform audit events. |
 | Platform settings | `/platform/settings` | Planned | Manage supported platform policies. |
+
+## Hospital staff workspaces
+
+The current staff landing pages show the signed-in account, active hospital, and role. Each route restores the server session on reload and offers sign-out. Operational views and clinical worklists are tracked below.
+
+| Role | Available web route |
+| --- | --- |
+| `HOSPITAL_ADMIN` | `/staff/hospital-admin` |
+| `RECEPTIONIST` | `/staff/reception` |
+| `WARD_STAFF` | `/staff/ward` |
+| `DOCTOR` | `/staff/doctor` |
+| `NURSE` | `/staff/nursing` |
+| `LAB_TECH` | `/staff/lab` |
 
 ## Hospital Admin
 

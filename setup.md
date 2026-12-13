@@ -45,6 +45,12 @@ The Expo workspace pins NativeWind 4.2.7 and Tailwind CSS 3.4.17. Metro reads th
 
 The [NativeWind compatibility patch](patches/react-native-css-interop@0.2.7.patch) removes the automatic registration of React Native's deprecated `ImageBackground`. Run `node --test apps/mobile/tests/nativewind-interop.test.cjs` from the root to verify the remaining image and view registrations. Restart Expo with `pnpm web --clear` after changing Tailwind, Babel, or Metro configuration.
 
+## Hospital staff sign-in
+
+Open `/login` on the web app. The API must allow the exact Expo origin in `CORS_ALLOWED_ORIGINS`. Use the same hostname for Expo and the API in local development, such as `localhost` for both. An account needs an active membership in an active hospital.
+
+Check with a fictional account assigned to one hospital and another account with different roles at two hospitals. Sign in, choose an authorized hospital, reload the workspace, then switch hospitals and confirm the role changes. Try an invalid password and an expired session. Sign out and confirm direct access to a staff page returns to sign-in. See [staff routes](docs/architecture/frontend-routes.md#hospital-staff-workspaces).
+
 ## Patient portal demo
 
 Open **Patient Portal** in the web homepage footer, or browse to `/patient/dashboard`. The sidebar links to Medical Records, Medications, and Discharge Summaries. Select **Open synthetic demo** to start. The demo uses fictional records, sample PDF files and a per-tab session preference. Logging out closes the demo session.

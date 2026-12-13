@@ -11,7 +11,7 @@ Checked items reflect what is implemented for the scope described. A checked **P
 - [x] Build the Super Admin applications queue with status filtering, pagination, and a View action.
 - [x] Show application details, submitted contact, and applicant account. Support review decisions with a reason and version check, and display the updated applicant status after approval.
 - [x] Add confirmed deletion for unprovisioned applications. The queue refreshes after deletion and the backend keeps review and audit history. See the [onboarding integration guide](docs/architecture/hospital-registration-frontend.md#super-admin-review).
-- [x] **Preview.** Build the public sign-in and password recovery forms.
+- [x] **Preview.** Build the native sign-in and password recovery forms.
 - [x] **Preview.** Build the web patient dashboard with synthetic visits and vitals, medical records with sample PDFs, medications grouped by hospital with a demo detail QR, and discharge summaries. See the [setup and verification guide](setup.md).
 
 ## Foundation
@@ -24,9 +24,9 @@ Checked items reflect what is implemented for the scope described. A checked **P
 
 ## Next milestone from staff sign-in to patient admission
 
-Complete these tasks in order. The first task is **Connect staff sign-in and restore the selected hospital session**.
+Complete these tasks in order. The next task is **Build the hospital dashboard**.
 
-1. [ ] **Connect staff sign-in and restore the selected hospital session.** Use the existing `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, refresh, and sign-out APIs. Handle users with one or multiple authorized hospital memberships and send each role to the correct workspace. Verify invalid credentials, expired sessions, and selection of an authorized hospital.
+1. [x] **Connect web staff sign-in and restore the selected hospital session.** The staff flow uses login, current user, refresh, and sign-out APIs. Verified direct routing for one hospital, selection and switching for multiple hospitals, invalid credentials, refresh after access cookie expiry, rejection of expired sessions, and sign-out in Chromium against isolated PostgreSQL. See the [staff routes](docs/architecture/frontend-routes.md#hospital-staff-workspaces).
 2. [ ] **Build the hospital dashboard.** Show active admissions, occupancy, available beds, and recent activity for the selected hospital. Use the existing hospital profile API for identity and add a hospital-scoped dashboard API for the totals. Verify empty, loading, error, and hospital-switch states with two fictional hospitals.
 3. [ ] **Build patient search and patient details for reception.** Add lookup by hospital patient ID or MRN and show the information staff need to verify a match. Depends on hospital-scoped patient search and detail APIs. Verify known, missing, ambiguous, and out-of-scope records.
 4. [ ] **Build Create Patient.** Add a validated demographic and contact form that returns a patient ID and can continue to admission. Depends on a patient creation API with duplicate handling. Verify successful creation and a possible duplicate that requires staff review.
