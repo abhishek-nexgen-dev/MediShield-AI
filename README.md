@@ -26,6 +26,7 @@
 
 ## Table of Contents
 
+- [Current development context](#current-development-context)
 - [Overview](#overview)
 - [Problem Statement](#problem-statement)
 - [Core Features](#core-features)
@@ -45,6 +46,16 @@
 - [Documentation](#documentation)
 - [Core Team](#core-team)
 - [Contributing and License](#contributing-and-license)
+
+## Current development context
+
+The current web app runs through Expo Router in `apps/mobile`. Hospital registration and the Super Admin workspace are connected to the Express API. The workspace supports sign-in, dashboard totals, application details with applicant status, approval and rejection, and confirmed deletion for unprovisioned applications. See the [frontend route reference](docs/architecture/frontend-routes.md) and [hospital onboarding guide](docs/architecture/hospital-registration-frontend.md).
+
+The general sign-in and password recovery forms are previews. The patient portal uses synthetic visits, vitals, records, prescriptions, and discharge summaries. Patient verification and live record APIs are pending. See the [patient portal demo setup](setup.md#patient-portal-demo).
+
+Resume at **Connect staff sign-in and restore the selected hospital session**. Use the existing backend authentication APIs, show only hospitals authorized by the current account, and verify role routing, invalid credentials, and session expiry. Then work through hospital dashboard, patient search and creation, ward and bed availability, and admission in the order in the [frontend to-do](todo.md#next-milestone-from-staff-sign-in-to-patient-admission). The to-do includes the API dependencies and verification for each task.
+
+Admission will use a verified hospital patient record and an available bed in the same hospital. Verify simultaneous booking, refresh the losing staff member's availability, and confirm that cleaning beds stay unavailable until ready. The backend inventory and pending API work are recorded in the [backend README](https://github.com/abhishek-nexgen-dev/MediShield-AI-Backend/blob/main/Readme.md).
 
 ## Overview
 
