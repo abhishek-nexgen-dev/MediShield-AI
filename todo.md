@@ -24,10 +24,10 @@ Checked items reflect what is implemented for the scope described. A checked **P
 
 ## Next milestone from staff sign-in to patient admission
 
-Complete these tasks in order. The next task is **Build the hospital dashboard**.
+Complete these tasks in order. The next task is **Build patient search and patient details for reception**.
 
 1. [x] **Connect web staff sign-in and restore the selected hospital session.** The staff flow uses login, current user, refresh, and sign-out APIs. Verified direct routing for one hospital, selection and switching for multiple hospitals, invalid credentials, refresh after access cookie expiry, rejection of expired sessions, and sign-out in Chromium against isolated PostgreSQL. See the [staff routes](docs/architecture/frontend-routes.md#hospital-staff-workspaces).
-2. [ ] **Build the hospital dashboard.** Show active admissions, occupancy, available beds, and recent activity for the selected hospital. Use the existing hospital profile API for identity and add a hospital-scoped dashboard API for the totals. Verify empty, loading, error, and hospital-switch states with two fictional hospitals.
+2. [x] **Build the hospital dashboard.** The hospital admin page shows live active admissions, occupancy, available beds, and recent activity for the selected hospital. Verified loading, error and retry, a populated hospital, an empty hospital, hospital switching, and role restrictions in Chromium with fictional records in isolated PostgreSQL.
 3. [ ] **Build patient search and patient details for reception.** Add lookup by hospital patient ID or MRN and show the information staff need to verify a match. Depends on hospital-scoped patient search and detail APIs. Verify known, missing, ambiguous, and out-of-scope records.
 4. [ ] **Build Create Patient.** Add a validated demographic and contact form that returns a patient ID and can continue to admission. Depends on a patient creation API with duplicate handling. Verify successful creation and a possible duplicate that requires staff review.
 5. [ ] **Build the ward and bed availability views.** Let staff see ward occupancy, available beds, and beds out of service. Depends on ward and bed APIs and repeatable test fixtures. Verify availability changes and the absence of any available bed.

@@ -31,6 +31,8 @@ export type StaffSession = {
 };
 
 export function staffDestination(session: StaffSession) {
+  if (session.context.role === 'HOSPITAL_ADMIN') return '/dashboard' as const;
+
   return {
     pathname: '/staff/[workspace]' as const,
     params: { workspace: staffWorkspaces[session.context.role].slug },

@@ -1,5 +1,4 @@
 import { Redirect } from 'expo-router';
+import type { ComponentType } from 'react';
 
-export function StaffWorkspace() {
-  return <Redirect href="/login" />;
-}
+export const StaffWorkspace: ComponentType<{ dashboard?: boolean }> = () => <Redirect href="/login" />;

@@ -36,7 +36,7 @@ The current staff landing pages show the signed-in account, active hospital, and
 
 | Role | Available web route |
 | --- | --- |
-| `HOSPITAL_ADMIN` | `/staff/hospital-admin` |
+| `HOSPITAL_ADMIN` | `/dashboard` (also redirects from `/staff/hospital-admin`) |
 | `RECEPTIONIST` | `/staff/reception` |
 | `WARD_STAFF` | `/staff/ward` |
 | `DOCTOR` | `/staff/doctor` |
@@ -45,11 +45,10 @@ The current staff landing pages show the signed-in account, active hospital, and
 
 ## Hospital Admin
 
-Role `HOSPITAL_ADMIN`. All pages are planned and scoped to the selected hospital.
+Role `HOSPITAL_ADMIN`. The operational dashboard is available on web at `/dashboard` and uses API data for the selected hospital. It shows active admissions, occupancy, available beds, and recent admission and discharge activity. The remaining admin pages are planned.
 
 | Page | Planned route |
 | --- | --- |
-| Operational overview | `/dashboard` |
 | Hospital setup and activation readiness | `/admin/setup` |
 | Departments | `/admin/departments` |
 | Wards | `/admin/wards` |

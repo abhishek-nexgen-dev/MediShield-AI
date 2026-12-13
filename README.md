@@ -53,7 +53,9 @@ The current web app runs through Expo Router in `apps/mobile`. Hospital registra
 
 Hospital staff can sign in on web at `/login`, choose an authorized hospital, and restore their role-specific workspace on reload. Native sign-in and password recovery are previews. The patient portal uses synthetic visits, vitals, records, prescriptions, and discharge summaries. Patient verification and live record APIs are pending. See the [staff sign-in setup](setup.md#hospital-staff-sign-in) and [patient portal demo setup](setup.md#patient-portal-demo).
 
-Resume at **Build the hospital dashboard**. Start with active admissions, occupancy, available beds, and recent activity for the active hospital. Then work through patient search and creation, ward and bed availability, and admission in the order in the [frontend to-do](todo.md#next-milestone-from-staff-sign-in-to-patient-admission). The to-do includes API dependencies and verification for each task.
+Hospital administrators land at `/dashboard`, which shows active admissions, bed occupancy, available beds, and recent admissions and discharges for the selected hospital.
+
+Resume at **Build patient search and patient details for reception**. Follow with patient creation, ward and bed availability, and admission in the order in the [frontend to-do](todo.md#next-milestone-from-staff-sign-in-to-patient-admission).
 
 Admission will use a verified hospital patient record and an available bed in the same hospital. Verify simultaneous booking, refresh the losing staff member's availability, and confirm that cleaning beds stay unavailable until ready. The backend inventory and pending API work are recorded in the [backend README](https://github.com/abhishek-nexgen-dev/MediShield-AI-Backend/blob/main/Readme.md).
 

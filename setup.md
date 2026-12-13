@@ -51,6 +51,8 @@ Open `/login` on the web app. The API must allow the exact Expo origin in `CORS_
 
 Check with a fictional account assigned to one hospital and another account with different roles at two hospitals. Sign in, choose an authorized hospital, reload the workspace, then switch hospitals and confirm the role changes. Try an invalid password and an expired session. Sign out and confirm direct access to a staff page returns to sign-in. See [staff routes](docs/architecture/frontend-routes.md#hospital-staff-workspaces).
 
+With an active hospital administrator assignment, `/dashboard` loads the hospital profile and operational totals from the API. Verify the counts against a fictional hospital with active admissions and ready, occupied, and cleaning beds. Switch to an empty hospital and verify its empty state. A staff member with a different role is routed to their workspace.
+
 ## Patient portal demo
 
 Open **Patient Portal** in the web homepage footer, or browse to `/patient/dashboard`. The sidebar links to Medical Records, Medications, and Discharge Summaries. Select **Open synthetic demo** to start. The demo uses fictional records, sample PDF files and a per-tab session preference. Logging out closes the demo session.

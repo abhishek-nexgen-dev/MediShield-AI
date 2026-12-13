@@ -2,13 +2,14 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import { PublicLayout } from '@/components/layout/PublicLayout';
+import { HospitalDashboard } from '@/features/hospital/HospitalDashboard.web';
 
 import { StaffHospitalPicker, staffHospitals } from './StaffHospitalPicker';
 import { restoreStaffSession, signOutStaff, staffDestination, staffWorkspaces, switchStaffHospital, type StaffSession } from './staff-session';
 
 type WorkspaceState = 'loading' | 'ready' | 'expired' | 'error';
 
-export function StaffWorkspace() {
+export function StaffWorkspace({ dashboard = false }: { dashboard?: boolean }) {
   const { workspace } = useLocalSearchParams<{ workspace: string }>();
   const router = useRouter();
   const [session, setSession] = useState<StaffSession | null>(null);
@@ -81,13 +82,14 @@ export function StaffWorkspace() {
   }
   const context = state === 'ready' ? session?.context : undefined;
   const currentWorkspace = context && staffWorkspaces[context.role];
-  if (currentWorkspace && session && currentWorkspace.slug !== workspace) {
+  const isAdmin = context?.role === 'HOSPITAL_ADMIN';
+  if (currentWorkspace && session && (dashboard ? !isAdmin : isAdmin || currentWorkspace.slug !== workspace)) {
     return <Redirect href={staffDestination(session)} />;
   }
 
   return (
     <PublicLayout title={`${currentWorkspace?.title ?? 'Staff workspace'} | MediShield AI`} description="Hospital staff workspace">
-      <section className="mx-auto w-full max-w-3xl flex-1 px-5 py-12 sm:px-10">
+      <section className={`mx-auto w-full flex-1 space-y-6 px-5 py-12 sm:px-10 ${dashboard ? 'max-w-6xl' : 'max-w-3xl'}`}>
         {state === 'loading' && <p role="status" className="text-secondary">Checking your hospital session…</p>}
         {state === 'error' && (
           <div className="space-y-4">
@@ -114,6 +116,9 @@ export function StaffWorkspace() {
             {picking && <StaffHospitalPicker session={session} pending={pending} onSelect={selectHospital} />}
             {message && <p role="alert" className="text-sm text-secondary">{message}</p>}
           </div>
+        )}
+        {dashboard && context && isAdmin && (
+          <HospitalDashboard key={context.hospitalId} hospitalId={context.hospitalId} />
         )}
       </section>
     </PublicLayout>
