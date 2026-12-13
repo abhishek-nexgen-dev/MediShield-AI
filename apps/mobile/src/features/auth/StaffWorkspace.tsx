@@ -3,6 +3,9 @@ import type { ComponentType } from 'react';
 
 export type StaffWorkspaceProps = {
   dashboard?: boolean;
+  inventory?: 'wards' | 'beds';
+  wardId?: string;
+  bedFilter?: string;
   reception?: 'search' | 'details' | 'create' | 'admission';
   patientId?: string;
 };

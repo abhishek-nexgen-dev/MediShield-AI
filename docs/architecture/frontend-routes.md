@@ -45,7 +45,7 @@ The current staff landing pages show the signed-in account, active hospital, and
 
 ## Hospital Admin
 
-Role `HOSPITAL_ADMIN`. The operational dashboard is available on web at `/dashboard` and uses API data for the selected hospital. It shows active admissions, occupancy, available beds, and recent admission and discharge activity. The remaining admin pages are planned.
+Role `HOSPITAL_ADMIN`. The operational dashboard is available on web at `/dashboard` and uses API data for the selected hospital. It shows active admissions, occupancy, available beds, and recent admission and discharge activity. The [shared inventory views](#ward-and-bed-inventory) are available from the dashboard. The administration pages below are planned.
 
 | Page | Planned route |
 | --- | --- |
@@ -70,6 +70,15 @@ Reception coordinates intake and admissions. Ward staff use the assigned operati
 | `RECEPTIONIST` | Walk-in queue | `/reception/queue` | Planned |
 | `RECEPTIONIST` | Admission handoff | `/reception/admissions?patientId=<id>` | Available on web. Reopens the selected patient in the current hospital. Bed assignment, admission submission, and wristbands are planned. |
 | `WARD_STAFF` | Assigned tasks and bed readiness | `/ward/tasks` | Planned |
+
+## Ward and bed inventory
+
+Hospital administrators and receptionists can open these read-only web pages from their workspace. Counts and beds belong to the current hospital.
+
+| Page | Route | Use |
+| --- | --- | --- |
+| Ward occupancy | `/wards` | Shows occupied, available, cleaning, maintenance, and out-of-service bed counts in active wards. |
+| Bed availability | `/beds` | Shows active beds and supports ward and status filters. The out-of-service filter includes all beds marked out of service, including beds that still have an open assignment. |
 
 ## Doctor, Nurse, and Lab Technician
 

@@ -61,6 +61,10 @@ Sign in as a receptionist and open **Find a patient**. Use a fictional patientâ€
 
 From patient search, choose **Create patient**. Use fictional demographics and an optional contact number in international format. After saving, verify the hospital patient ID and MRN, then choose **Continue to admission** and confirm the same patient is selected. Try registering the same name and date of birth with a new request. Verify the possible match opens for review and that the hospital still has one record. Bed selection and admission submission are future steps.
 
+### Ward and bed inventory
+
+As a hospital administrator or receptionist, open **Ward occupancy** or **Bed availability**. In the fictional hospital, compare the ward totals against the bed list and try the **Available** and **Out of service** filters. Change a fictional bedâ€™s readiness in the isolated development database and select **Refresh**. Switch to a hospital with no available beds and verify the empty state and hospital scope. The [backend inventory fixture](https://github.com/abhishek-nexgen-dev/MediShield-AI-Backend/blob/main/src/api/v1/Hospital/__tests__/fixtures/ward-inventory.sql) sets up both scenarios.
+
 ## Patient portal demo
 
 Open **Patient Portal** in the web homepage footer, or browse to `/patient/dashboard`. The sidebar links to Medical Records, Medications, and Discharge Summaries. Select **Open synthetic demo** to start. The demo uses fictional records, sample PDF files and a per-tab session preference. Logging out closes the demo session.

@@ -2,8 +2,9 @@ import { Link, Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 
 import { useCallback, useRef, useState } from 'react';
 
 import { PublicLayout } from '@/components/layout/PublicLayout';
-import { primaryButton } from '@/features/home/styles';
+import { primaryButton, secondaryButton } from '@/features/home/styles';
 import { HospitalDashboard } from '@/features/hospital/HospitalDashboard.web';
+import { BedAvailability, WardOccupancy } from '@/features/hospital/HospitalInventory.web';
 import { CreatePatientForm } from '@/features/patient-intake/CreatePatientForm.web';
 import { ReceptionPatientDetails } from '@/features/patient-intake/ReceptionPatientDetails.web';
 import { ReceptionPatientSearch } from '@/features/patient-intake/ReceptionPatientSearch.web';
@@ -14,7 +15,7 @@ import type { StaffWorkspaceProps } from './StaffWorkspace';
 
 type WorkspaceState = 'loading' | 'ready' | 'expired' | 'error';
 
-export function StaffWorkspace({ dashboard = false, reception, patientId }: StaffWorkspaceProps) {
+export function StaffWorkspace({ dashboard = false, inventory, wardId, bedFilter, reception, patientId }: StaffWorkspaceProps) {
   const { workspace } = useLocalSearchParams<{ workspace: string }>();
   const router = useRouter();
   const [session, setSession] = useState<StaffSession | null>(null);
@@ -76,6 +77,7 @@ export function StaffWorkspace({ dashboard = false, reception, patientId }: Staf
         if (!result.session) setState('expired');
         else if (reception && reception !== 'search' && hospitalId !== session.context.hospitalId
           && result.session.context.role === 'RECEPTIONIST') router.replace('/reception/register');
+        else if (inventory === 'beds' && wardId && hospitalId !== session.context.hospitalId) router.replace('/beds');
       }
     } catch {
       setMessage('Could not switch hospitals. Try again.');
@@ -105,14 +107,18 @@ export function StaffWorkspace({ dashboard = false, reception, patientId }: Staf
   const currentWorkspace = context && staffWorkspaces[context.role];
   const isAdmin = context?.role === 'HOSPITAL_ADMIN';
   const isReceptionist = context?.role === 'RECEPTIONIST';
-  const canOpenRoute = dashboard ? isAdmin : reception ? isReceptionist : !isAdmin && currentWorkspace?.slug === workspace;
+  const canViewInventory = isAdmin || isReceptionist;
+  const canOpenRoute = dashboard ? isAdmin
+    : inventory ? canViewInventory
+    : reception ? isReceptionist
+    : !isAdmin && currentWorkspace?.slug === workspace;
   if (currentWorkspace && session && !canOpenRoute) {
     return <Redirect href={staffDestination(session)} />;
   }
 
   return (
     <PublicLayout title={`${currentWorkspace?.title ?? 'Staff workspace'} | MediShield AI`} description="Hospital staff workspace">
-      <section className={`mx-auto w-full flex-1 space-y-6 px-5 py-12 sm:px-10 ${dashboard ? 'max-w-6xl' : 'max-w-3xl'}`}>
+      <section className={`mx-auto w-full flex-1 space-y-6 px-5 py-12 sm:px-10 ${dashboard || inventory ? 'max-w-6xl' : 'max-w-3xl'}`}>
         {state === 'loading' && <p role="status" className="text-secondary">Checking your hospital session…</p>}
         {state === 'error' && (
           <div className="space-y-4">
@@ -129,7 +135,16 @@ export function StaffWorkspace({ dashboard = false, reception, patientId }: Staf
             </div>
             <p className="text-sm text-secondary">Signed in as {session.user.displayName}.</p>
             <div className="flex flex-wrap gap-3">
-              {isReceptionist && !reception && <Link href="/reception/register" className={primaryButton}>Find a patient</Link>}
+              {isReceptionist && !reception && !inventory && <Link href="/reception/register" className={primaryButton}>Find a patient</Link>}
+              {(dashboard || (isReceptionist && !inventory && !reception)) && (
+                <>
+                  <Link href="/wards" className={secondaryButton}>Ward occupancy</Link>
+                  <Link href="/beds" className={secondaryButton}>Bed availability</Link>
+                </>
+              )}
+              {reception === 'admission' && (
+                <Link href={{ pathname: '/beds', params: { status: 'AVAILABLE' } }} className={secondaryButton}>View available beds</Link>
+              )}
               {staffHospitals(session).length > 1 && (
                 <button type="button" disabled={pending} aria-expanded={picking} onClick={() => setPicking(!picking)} className="min-h-12 rounded-xl bg-primary px-4 font-semibold text-on-primary disabled:opacity-60">
                   {picking ? 'Cancel hospital switch' : 'Switch hospital'}
@@ -143,6 +158,12 @@ export function StaffWorkspace({ dashboard = false, reception, patientId }: Staf
         )}
         {dashboard && context && isAdmin && (
           <HospitalDashboard key={context.hospitalId} hospitalId={context.hospitalId} />
+        )}
+        {inventory === 'wards' && context && canViewInventory && (
+          <WardOccupancy key={context.hospitalId} hospitalId={context.hospitalId} onSessionChange={recheckSession} />
+        )}
+        {inventory === 'beds' && context && canViewInventory && (
+          <BedAvailability key={context.hospitalId} hospitalId={context.hospitalId} wardId={wardId} filter={bedFilter} onSessionChange={recheckSession} />
         )}
         {reception === 'search' && context && isReceptionist && (
           <ReceptionPatientSearch key={context.hospitalId} hospitalId={context.hospitalId} onSessionChange={recheckSession} />

@@ -57,7 +57,9 @@ Hospital administrators land at `/dashboard`, which shows active admissions, bed
 
 Reception staff can find an existing patient by hospital patient ID or MRN, review intake demographics, or create a provisional record in the selected hospital. A possible duplicate can be opened for review. After registration or review, the patient ID carries through to the admission handoff. See the [reception routes](docs/architecture/frontend-routes.md#receptionist-and-ward-staff).
 
-Resume at **Build the ward and bed availability views**. Follow with Admit Patient and the active admissions list in the order in the [frontend to-do](todo.md#next-milestone-from-staff-sign-in-to-patient-admission).
+Hospital administrators and receptionists can view live ward occupancy and bed availability for the selected hospital. Bed filters cover availability, occupancy, cleaning, maintenance, and out of service. See the [hospital inventory routes](docs/architecture/frontend-routes.md#ward-and-bed-inventory).
+
+Resume at **Build Admit Patient and the active admissions list**. See the [frontend to-do](todo.md#next-milestone-from-staff-sign-in-to-patient-admission).
 
 Admission will use a verified hospital patient record and an available bed in the same hospital. Verify simultaneous booking, refresh the losing staff member's availability, and confirm that cleaning beds stay unavailable until ready. The backend inventory and pending API work are recorded in the [backend README](https://github.com/abhishek-nexgen-dev/MediShield-AI-Backend/blob/main/Readme.md).
 
