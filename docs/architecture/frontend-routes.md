@@ -66,9 +66,9 @@ Reception coordinates intake and admissions. Ward staff use the assigned operati
 | --- | --- | --- | --- |
 | `RECEPTIONIST` | Patient search by hospital patient ID or MRN | `/reception/register` | Available on web. Open **Find a patient** from `/staff/reception`. |
 | `RECEPTIONIST` | Patient details for intake verification | `/reception/patients/[patientId]` | Available on web. Displays local demographics and identity status from the selected hospital. |
-| `RECEPTIONIST` | Create Patient | Entry from `/reception/register` | Planned |
+| `RECEPTIONIST` | Create Patient | `/reception/patients/new` | Available on web. Creates a provisional record and returns its hospital patient ID and MRN. Possible matches require review. |
 | `RECEPTIONIST` | Walk-in queue | `/reception/queue` | Planned |
-| `RECEPTIONIST` | Admission coordination, bed assignment, and wristbands | `/reception/admissions` | Planned |
+| `RECEPTIONIST` | Admission handoff | `/reception/admissions?patientId=<id>` | Available on web. Reopens the selected patient in the current hospital. Bed assignment, admission submission, and wristbands are planned. |
 | `WARD_STAFF` | Assigned tasks and bed readiness | `/ward/tasks` | Planned |
 
 ## Doctor, Nurse, and Lab Technician

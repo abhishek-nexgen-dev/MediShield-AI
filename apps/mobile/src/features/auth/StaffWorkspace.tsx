@@ -3,7 +3,7 @@ import type { ComponentType } from 'react';
 
 export type StaffWorkspaceProps = {
   dashboard?: boolean;
-  reception?: 'search' | 'details';
+  reception?: 'search' | 'details' | 'create' | 'admission';
   patientId?: string;
 };
 

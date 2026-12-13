@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { primaryButton } from '@/features/home/styles';
 import { HospitalDashboard } from '@/features/hospital/HospitalDashboard.web';
+import { CreatePatientForm } from '@/features/patient-intake/CreatePatientForm.web';
 import { ReceptionPatientDetails } from '@/features/patient-intake/ReceptionPatientDetails.web';
 import { ReceptionPatientSearch } from '@/features/patient-intake/ReceptionPatientSearch.web';
 
@@ -73,7 +74,7 @@ export function StaffWorkspace({ dashboard = false, reception, patientId }: Staf
         setPicking(false);
         setSession(result.session);
         if (!result.session) setState('expired');
-        else if (reception === 'details' && hospitalId !== session.context.hospitalId
+        else if (reception && reception !== 'search' && hospitalId !== session.context.hospitalId
           && result.session.context.role === 'RECEPTIONIST') router.replace('/reception/register');
       }
     } catch {
@@ -146,8 +147,11 @@ export function StaffWorkspace({ dashboard = false, reception, patientId }: Staf
         {reception === 'search' && context && isReceptionist && (
           <ReceptionPatientSearch key={context.hospitalId} hospitalId={context.hospitalId} onSessionChange={recheckSession} />
         )}
-        {reception === 'details' && context && isReceptionist && (
-          <ReceptionPatientDetails key={`${context.hospitalId}/${patientId}`} hospitalId={context.hospitalId} patientId={patientId} onSessionChange={recheckSession} />
+        {reception === 'create' && context && isReceptionist && (
+          <CreatePatientForm key={context.hospitalId} hospitalId={context.hospitalId} onSessionChange={recheckSession} />
+        )}
+        {(reception === 'details' || reception === 'admission') && context && isReceptionist && (
+          <ReceptionPatientDetails key={`${reception}/${context.hospitalId}/${patientId}`} hospitalId={context.hospitalId} patientId={patientId} admission={reception === 'admission'} onSessionChange={recheckSession} />
         )}
       </section>
     </PublicLayout>

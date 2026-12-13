@@ -2,7 +2,7 @@ import { Link } from 'expo-router';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 
-import { primaryButton } from '@/features/home/styles';
+import { primaryButton, secondaryButton } from '@/features/home/styles';
 
 import { hospitalPatientId, identityLabels, lookupPatient, receptionErrorMessage, sessionNeedsRestore, type IdentifierType, type PatientSummary } from './reception-api';
 
@@ -63,9 +63,12 @@ export function ReceptionPatientSearch({ hospitalId, onSessionChange }: {
 
   return (
     <section className="space-y-6 rounded-3xl border border-border bg-surface p-5 sm:p-8">
-      <div className="space-y-1">
-        <h2 className="text-2xl font-bold text-ink">Find a patient</h2>
-        <p className="text-sm text-secondary">Search the selected hospital using the full patient ID or MRN.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h2 className="text-2xl font-bold text-ink">Find a patient</h2>
+          <p className="text-sm text-secondary">Search the selected hospital using the full patient ID or MRN.</p>
+        </div>
+        <Link className={secondaryButton} href="/reception/patients/new">Create patient</Link>
       </div>
       <form noValidate autoComplete="off" className="space-y-4" onSubmit={search}>
         <fieldset className="flex flex-wrap gap-x-5 gap-y-2">

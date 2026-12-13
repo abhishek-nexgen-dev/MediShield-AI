@@ -1,7 +1,7 @@
 import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
 
-import { secondaryButton } from '@/features/home/styles';
+import { primaryButton, secondaryButton } from '@/features/home/styles';
 
 import { getPatient, hospitalPatientId, identityLabels, ReceptionApiError, receptionErrorMessage, sessionNeedsRestore, type PatientDetails } from './reception-api';
 
@@ -9,6 +9,7 @@ type DetailsState = { status: 'loading' | 'missing' } | { status: 'error'; messa
 
 const birthDateFormat = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'UTC' });
 const patientStatuses = { ACTIVE: 'Active', PROVISIONAL: 'Provisional', DECEASED: 'Deceased' };
+const sexLabels = { FEMALE: 'Female', MALE: 'Male', INTERSEX: 'Intersex', UNSPECIFIED: 'Unspecified' };
 
 function birthDate(patient: PatientDetails) {
   if (!patient.dateOfBirth) return null;
@@ -18,9 +19,10 @@ function birthDate(patient: PatientDetails) {
   return patient.birthDateEstimated ? `${formatted} (estimated)` : formatted;
 }
 
-export function ReceptionPatientDetails({ patientId, hospitalId, onSessionChange }: {
+export function ReceptionPatientDetails({ patientId, hospitalId, admission = false, onSessionChange }: {
   patientId?: string;
   hospitalId: string;
+  admission?: boolean;
   onSessionChange: () => void;
 }) {
   const [view, setView] = useState<DetailsState>({ status: 'loading' });
@@ -44,8 +46,10 @@ export function ReceptionPatientDetails({ patientId, hospitalId, onSessionChange
   return (
     <section className="space-y-5 rounded-3xl border border-border bg-surface p-5 sm:p-8">
       <Link replace className={secondaryButton} href="/reception/register">Back to patient search</Link>
-      <h2 className="text-2xl font-bold text-ink">Patient details</h2>
-      {!validId || view.status === 'missing' ? (
+      <h2 className="text-2xl font-bold text-ink">{admission ? 'Admission handoff' : 'Patient details'}</h2>
+      {admission && !patientId ? (
+        <p className="text-sm text-secondary">Find or create a patient to start the admission handoff.</p>
+      ) : !validId || view.status === 'missing' ? (
         <p role="status" className="text-sm text-secondary">Patient record not found in the selected hospital.</p>
       ) : view.status === 'loading' ? (
         <p role="status" className="text-sm text-secondary">Loading patient details…</p>
@@ -58,7 +62,19 @@ export function ReceptionPatientDetails({ patientId, hospitalId, onSessionChange
           }}>Try again</button>
         </div>
       ) : view.status === 'ready' ? (
-        <Demographics patient={view.patient} />
+        <>
+          <Demographics patient={view.patient} />
+          {admission && view.patient.patientStatus === 'DECEASED' ? (
+            <p role="status" className="text-sm text-secondary">This patient record is marked deceased. Select a record eligible for admission.</p>
+          ) : admission ? (
+            <p role="status" className="text-sm text-secondary">Patient selected. Bed assignment and admission submission are pending.</p>
+          ) : view.patient.patientStatus !== 'DECEASED' && (
+            <Link
+              href={{ pathname: '/reception/admissions', params: { patientId: view.patient.id } }}
+              className={primaryButton}
+            >Continue to admission</Link>
+          )}
+        </>
       ) : null}
     </section>
   );
@@ -69,6 +85,7 @@ function Demographics({ patient }: { patient: PatientDetails }) {
     ['Hospital patient ID', patient.id],
     ['Medical record number', patient.mrn],
     ['Date of birth', birthDate(patient)],
+    ['Sex at birth', patient.sexAtBirth ? sexLabels[patient.sexAtBirth] : null],
     ['Identity status', identityLabels[patient.identityStatus]],
     ['Patient status', patientStatuses[patient.patientStatus]],
     ['Phone', patient.phone],

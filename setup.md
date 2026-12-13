@@ -57,6 +57,10 @@ With an active hospital administrator assignment, `/dashboard` loads the hospita
 
 Sign in as a receptionist and open **Find a patient**. Use a fictional patient’s full MRN or hospital patient ID. Open the result and verify the local ID, date of birth, contact details, and identity status. If two records in the selected hospital share an MRN after case folding, use the confirmed hospital patient ID. Switch hospitals and verify the previous hospital’s record is unavailable and the search page opens for the newly selected hospital.
 
+### Create Patient and admission handoff
+
+From patient search, choose **Create patient**. Use fictional demographics and an optional contact number in international format. After saving, verify the hospital patient ID and MRN, then choose **Continue to admission** and confirm the same patient is selected. Try registering the same name and date of birth with a new request. Verify the possible match opens for review and that the hospital still has one record. Bed selection and admission submission are future steps.
+
 ## Patient portal demo
 
 Open **Patient Portal** in the web homepage footer, or browse to `/patient/dashboard`. The sidebar links to Medical Records, Medications, and Discharge Summaries. Select **Open synthetic demo** to start. The demo uses fictional records, sample PDF files and a per-tab session preference. Logging out closes the demo session.
