@@ -2,7 +2,7 @@
 
 [README](README.md) · [Architecture](folder-structure.md) · [Frontend routes](docs/architecture/frontend-routes.md) · [Backlog](todo.md) · [Security](security.md)
 
-These steps run the public homepage on web and in the native Home tab in [`apps/mobile`](apps/mobile). The homepage needs no environment file, database, cloud account, or device credentials.
+These steps run the public homepage on web and in the native Home tab in [`apps/mobile`](apps/mobile). The homepage needs no environment file, database, cloud account, or device credentials. For the combined onboarding and staff check, use the [integrated web workflow](docs/architecture/integrated-workflow.md).
 
 ## Prerequisites
 

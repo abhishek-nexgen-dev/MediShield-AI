@@ -59,6 +59,8 @@ Reception staff can find an existing patient by hospital patient ID or MRN, revi
 
 Hospital administrators and receptionists can view live ward occupancy and bed availability for the selected hospital. Bed filters cover availability, occupancy, cleaning, maintenance, and out of service. See the [hospital inventory routes](docs/architecture/frontend-routes.md#ward-and-bed-inventory).
 
+The [integrated workflow guide](docs/architecture/integrated-workflow.md) connects the frontend routes, backend APIs, test fixtures, and verification steps.
+
 Resume at **Build Admit Patient and the active admissions list**. See the [frontend to-do](todo.md#next-milestone-from-staff-sign-in-to-patient-admission).
 
 Admission will use a verified hospital patient record and an available bed in the same hospital. Verify simultaneous booking, refresh the losing staff member's availability, and confirm that cleaning beds stay unavailable until ready. The backend inventory and pending API work are recorded in the [backend README](https://github.com/abhishek-nexgen-dev/MediShield-AI-Backend/blob/main/Readme.md).
