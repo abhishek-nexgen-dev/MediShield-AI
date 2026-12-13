@@ -1,0 +1,91 @@
+import { Link } from 'expo-router';
+import { useEffect, useState } from 'react';
+
+import { secondaryButton } from '@/features/home/styles';
+
+import { getPatient, hospitalPatientId, identityLabels, ReceptionApiError, receptionErrorMessage, sessionNeedsRestore, type PatientDetails } from './reception-api';
+
+type DetailsState = { status: 'loading' | 'missing' } | { status: 'error'; message: string } | { status: 'ready'; patient: PatientDetails };
+
+const birthDateFormat = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'UTC' });
+const patientStatuses = { ACTIVE: 'Active', PROVISIONAL: 'Provisional', DECEASED: 'Deceased' };
+
+function birthDate(patient: PatientDetails) {
+  if (!patient.dateOfBirth) return null;
+  const date = new Date(patient.dateOfBirth);
+  if (Number.isNaN(date.getTime())) return null;
+  const formatted = birthDateFormat.format(date);
+  return patient.birthDateEstimated ? `${formatted} (estimated)` : formatted;
+}
+
+export function ReceptionPatientDetails({ patientId, hospitalId, onSessionChange }: {
+  patientId?: string;
+  hospitalId: string;
+  onSessionChange: () => void;
+}) {
+  const [view, setView] = useState<DetailsState>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  const validId = patientId && hospitalPatientId.test(patientId) ? patientId : null;
+
+  useEffect(() => {
+    if (!validId) return;
+    const controller = new AbortController();
+    getPatient(hospitalId, validId, controller.signal).then((patient) => {
+      if (!controller.signal.aborted) setView({ status: 'ready', patient });
+    }).catch((error: unknown) => {
+      if (controller.signal.aborted) return;
+      if (sessionNeedsRestore(error)) onSessionChange();
+      else if (error instanceof ReceptionApiError && error.status === 404) setView({ status: 'missing' });
+      else setView({ status: 'error', message: receptionErrorMessage(error, 'Could not load patient details.') });
+    });
+    return () => controller.abort();
+  }, [validId, hospitalId, attempt, onSessionChange]);
+
+  return (
+    <section className="space-y-5 rounded-3xl border border-border bg-surface p-5 sm:p-8">
+      <Link replace className={secondaryButton} href="/reception/register">Back to patient search</Link>
+      <h2 className="text-2xl font-bold text-ink">Patient details</h2>
+      {!validId || view.status === 'missing' ? (
+        <p role="status" className="text-sm text-secondary">Patient record not found in the selected hospital.</p>
+      ) : view.status === 'loading' ? (
+        <p role="status" className="text-sm text-secondary">Loading patient details…</p>
+      ) : view.status === 'error' ? (
+        <div className="space-y-3">
+          <p role="alert" className="text-sm text-secondary">{view.message}</p>
+          <button type="button" className={secondaryButton} onClick={() => {
+            setView({ status: 'loading' });
+            setAttempt((current) => current + 1);
+          }}>Try again</button>
+        </div>
+      ) : view.status === 'ready' ? (
+        <Demographics patient={view.patient} />
+      ) : null}
+    </section>
+  );
+}
+
+function Demographics({ patient }: { patient: PatientDetails }) {
+  const fields = [
+    ['Hospital patient ID', patient.id],
+    ['Medical record number', patient.mrn],
+    ['Date of birth', birthDate(patient)],
+    ['Identity status', identityLabels[patient.identityStatus]],
+    ['Patient status', patientStatuses[patient.patientStatus]],
+    ['Phone', patient.phone],
+    ['Email', patient.email],
+  ];
+
+  return (
+    <div className="space-y-4">
+      <h3 className="break-words text-lg font-semibold text-ink">{patient.displayName}</h3>
+      <dl className="grid gap-x-6 gap-y-4 border-t border-border pt-4 sm:grid-cols-2">
+        {fields.map(([label, value]) => (
+          <div key={label} className="min-w-0">
+            <dt className="text-sm font-semibold text-ink">{label}</dt>
+            <dd className="break-words text-sm text-secondary">{value || 'Not recorded'}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}

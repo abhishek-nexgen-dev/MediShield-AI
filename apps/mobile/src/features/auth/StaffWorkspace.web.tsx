@@ -1,45 +1,63 @@
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Link, Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 
 import { PublicLayout } from '@/components/layout/PublicLayout';
+import { primaryButton } from '@/features/home/styles';
 import { HospitalDashboard } from '@/features/hospital/HospitalDashboard.web';
+import { ReceptionPatientDetails } from '@/features/patient-intake/ReceptionPatientDetails.web';
+import { ReceptionPatientSearch } from '@/features/patient-intake/ReceptionPatientSearch.web';
 
 import { StaffHospitalPicker, staffHospitals } from './StaffHospitalPicker';
 import { restoreStaffSession, signOutStaff, staffDestination, staffWorkspaces, switchStaffHospital, type StaffSession } from './staff-session';
+import type { StaffWorkspaceProps } from './StaffWorkspace';
 
 type WorkspaceState = 'loading' | 'ready' | 'expired' | 'error';
 
-export function StaffWorkspace({ dashboard = false }: { dashboard?: boolean }) {
+export function StaffWorkspace({ dashboard = false, reception, patientId }: StaffWorkspaceProps) {
   const { workspace } = useLocalSearchParams<{ workspace: string }>();
   const router = useRouter();
   const [session, setSession] = useState<StaffSession | null>(null);
   const [state, setState] = useState<WorkspaceState>('loading');
-  const [attempt, setAttempt] = useState(0);
   const [pending, setPending] = useState(false);
   const [picking, setPicking] = useState(false);
   const [message, setMessage] = useState('');
+  const checkSession = useRef<(() => void) | null>(null);
 
-  useEffect(() => {
+  const recheckSession = useCallback(() => {
+    checkSession.current?.();
+  }, []);
+
+  useFocusEffect(useCallback(() => {
     let active = true;
+    let request = 0;
     function restore() {
+      const currentRequest = ++request;
       setState('loading');
       setPicking(false);
       setMessage('');
       restoreStaffSession().then((current) => {
-        if (!active) return;
+        if (!active || request !== currentRequest) return;
         setSession(current);
         setState(current ? 'ready' : 'expired');
       }).catch(() => {
-        if (active) setState('error');
+        if (active && request === currentRequest) setState('error');
       });
     }
+    function restoreHistory(event: PageTransitionEvent) {
+      if (event.persisted) restore();
+    }
+    checkSession.current = restore;
     restore();
     window.addEventListener('focus', restore);
+    window.addEventListener('pageshow', restoreHistory);
     return () => {
       active = false;
+      checkSession.current = null;
+      setState('loading');
       window.removeEventListener('focus', restore);
+      window.removeEventListener('pageshow', restoreHistory);
     };
-  }, [workspace, attempt]);
+  }, []));
 
   async function selectHospital(hospitalId: string) {
     if (!session || pending) return;
@@ -55,6 +73,8 @@ export function StaffWorkspace({ dashboard = false }: { dashboard?: boolean }) {
         setPicking(false);
         setSession(result.session);
         if (!result.session) setState('expired');
+        else if (reception === 'details' && hospitalId !== session.context.hospitalId
+          && result.session.context.role === 'RECEPTIONIST') router.replace('/reception/register');
       }
     } catch {
       setMessage('Could not switch hospitals. Try again.');
@@ -83,7 +103,9 @@ export function StaffWorkspace({ dashboard = false }: { dashboard?: boolean }) {
   const context = state === 'ready' ? session?.context : undefined;
   const currentWorkspace = context && staffWorkspaces[context.role];
   const isAdmin = context?.role === 'HOSPITAL_ADMIN';
-  if (currentWorkspace && session && (dashboard ? !isAdmin : isAdmin || currentWorkspace.slug !== workspace)) {
+  const isReceptionist = context?.role === 'RECEPTIONIST';
+  const canOpenRoute = dashboard ? isAdmin : reception ? isReceptionist : !isAdmin && currentWorkspace?.slug === workspace;
+  if (currentWorkspace && session && !canOpenRoute) {
     return <Redirect href={staffDestination(session)} />;
   }
 
@@ -94,7 +116,7 @@ export function StaffWorkspace({ dashboard = false }: { dashboard?: boolean }) {
         {state === 'error' && (
           <div className="space-y-4">
             <p role="alert" className="text-secondary">Could not check your hospital session.</p>
-            <button className="min-h-12 rounded-xl bg-primary px-4 font-semibold text-on-primary" onClick={() => setAttempt(attempt + 1)}>Try again</button>
+            <button className="min-h-12 rounded-xl bg-primary px-4 font-semibold text-on-primary" onClick={recheckSession}>Try again</button>
           </div>
         )}
         {context && session && currentWorkspace && (
@@ -106,6 +128,7 @@ export function StaffWorkspace({ dashboard = false }: { dashboard?: boolean }) {
             </div>
             <p className="text-sm text-secondary">Signed in as {session.user.displayName}.</p>
             <div className="flex flex-wrap gap-3">
+              {isReceptionist && !reception && <Link href="/reception/register" className={primaryButton}>Find a patient</Link>}
               {staffHospitals(session).length > 1 && (
                 <button type="button" disabled={pending} aria-expanded={picking} onClick={() => setPicking(!picking)} className="min-h-12 rounded-xl bg-primary px-4 font-semibold text-on-primary disabled:opacity-60">
                   {picking ? 'Cancel hospital switch' : 'Switch hospital'}
@@ -119,6 +142,12 @@ export function StaffWorkspace({ dashboard = false }: { dashboard?: boolean }) {
         )}
         {dashboard && context && isAdmin && (
           <HospitalDashboard key={context.hospitalId} hospitalId={context.hospitalId} />
+        )}
+        {reception === 'search' && context && isReceptionist && (
+          <ReceptionPatientSearch key={context.hospitalId} hospitalId={context.hospitalId} onSessionChange={recheckSession} />
+        )}
+        {reception === 'details' && context && isReceptionist && (
+          <ReceptionPatientDetails key={`${context.hospitalId}/${patientId}`} hospitalId={context.hospitalId} patientId={patientId} onSessionChange={recheckSession} />
         )}
       </section>
     </PublicLayout>

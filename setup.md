@@ -53,6 +53,10 @@ Check with a fictional account assigned to one hospital and another account with
 
 With an active hospital administrator assignment, `/dashboard` loads the hospital profile and operational totals from the API. Verify the counts against a fictional hospital with active admissions and ready, occupied, and cleaning beds. Switch to an empty hospital and verify its empty state. A staff member with a different role is routed to their workspace.
 
+### Reception patient lookup
+
+Sign in as a receptionist and open **Find a patient**. Use a fictional patient’s full MRN or hospital patient ID. Open the result and verify the local ID, date of birth, contact details, and identity status. If two records in the selected hospital share an MRN after case folding, use the confirmed hospital patient ID. Switch hospitals and verify the previous hospital’s record is unavailable and the search page opens for the newly selected hospital.
+
 ## Patient portal demo
 
 Open **Patient Portal** in the web homepage footer, or browse to `/patient/dashboard`. The sidebar links to Medical Records, Medications, and Discharge Summaries. Select **Open synthetic demo** to start. The demo uses fictional records, sample PDF files and a per-tab session preference. Logging out closes the demo session.

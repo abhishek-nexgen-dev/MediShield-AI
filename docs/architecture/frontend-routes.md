@@ -60,14 +60,16 @@ Role `HOSPITAL_ADMIN`. The operational dashboard is available on web at `/dashbo
 
 ## Receptionist and Ward Staff
 
-All pages are planned. Reception coordinates intake and admissions. Ward staff use the assigned operational queue.
+Reception coordinates intake and admissions. Ward staff use the assigned operational queue.
 
-| Role | Page | Planned route |
-| --- | --- | --- |
-| `RECEPTIONIST` | Walk-in queue | `/reception/queue` |
-| `RECEPTIONIST` | Patient lookup and registration | `/reception/register` |
-| `RECEPTIONIST` | Admission coordination, bed assignment, and wristbands | `/reception/admissions` |
-| `WARD_STAFF` | Assigned tasks and bed readiness | `/ward/tasks` |
+| Role | Page | Route | Status |
+| --- | --- | --- | --- |
+| `RECEPTIONIST` | Patient search by hospital patient ID or MRN | `/reception/register` | Available on web. Open **Find a patient** from `/staff/reception`. |
+| `RECEPTIONIST` | Patient details for intake verification | `/reception/patients/[patientId]` | Available on web. Displays local demographics and identity status from the selected hospital. |
+| `RECEPTIONIST` | Create Patient | Entry from `/reception/register` | Planned |
+| `RECEPTIONIST` | Walk-in queue | `/reception/queue` | Planned |
+| `RECEPTIONIST` | Admission coordination, bed assignment, and wristbands | `/reception/admissions` | Planned |
+| `WARD_STAFF` | Assigned tasks and bed readiness | `/ward/tasks` | Planned |
 
 ## Doctor, Nurse, and Lab Technician
 
