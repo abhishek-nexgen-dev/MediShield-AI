@@ -65,10 +65,11 @@ Reception coordinates intake and admissions. Ward staff use the assigned operati
 | Role | Page | Route | Status |
 | --- | --- | --- | --- |
 | `RECEPTIONIST` | Patient search by hospital patient ID or MRN | `/reception/register` | Available on web. Open **Find a patient** from `/staff/reception`. |
-| `RECEPTIONIST` | Patient details for intake verification | `/reception/patients/[patientId]` | Available on web. Displays local demographics and identity status from the selected hospital. |
+| `RECEPTIONIST` | Patient details for intake verification | `/reception/patients/[patientId]` | Available on web. Shows local intake demographics and provides WhatsApp opt-in, notifications, and reminders when the backend is configured. |
 | `RECEPTIONIST` | Create Patient | `/reception/patients/new` | Available on web. Creates a provisional record and returns its hospital patient ID and MRN. Possible matches require review. |
 | `RECEPTIONIST` | Walk-in queue | `/reception/queue` | Planned |
-| `RECEPTIONIST` | Admission handoff | `/reception/admissions?patientId=<id>` | Available on web. Reopens the selected patient in the current hospital. Bed assignment, admission submission, and wristbands are planned. |
+| `RECEPTIONIST` | Admit Patient | `/reception/admissions?patientId=<id>` | Requests clinician approval and allows bed assignment in the approved ward. Shows the admission ID after saving. |
+| `RECEPTIONIST` | Active admissions | `/reception/admissions` | Lists the hospital’s active and discharge-pending admissions with current bed assignments. |
 | `WARD_STAFF` | Assigned tasks and bed readiness | `/ward/tasks` | Planned |
 
 ## Ward and bed inventory
@@ -81,6 +82,8 @@ Hospital administrators and receptionists can open these read-only web pages fro
 | Bed availability | `/beds` | Shows active beds and supports ward and status filters. The out-of-service filter includes all beds marked out of service, including beds that still have an open assignment. |
 
 ## Doctor, Nurse, and Lab Technician
+
+Doctors assigned to a ward can review its assigned intake requests at `/doctor/admission-requests` from the doctor workspace.
 
 All clinical pages below are planned. Shared pages use hospital, assignment, and admission scope. The backend determines which actions each role can perform.
 

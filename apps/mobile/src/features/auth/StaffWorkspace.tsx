@@ -6,6 +6,7 @@ export type StaffWorkspaceProps = {
   inventory?: 'wards' | 'beds';
   wardId?: string;
   bedFilter?: string;
+  reviewAdmissions?: boolean;
   reception?: 'search' | 'details' | 'create' | 'admission';
   patientId?: string;
 };

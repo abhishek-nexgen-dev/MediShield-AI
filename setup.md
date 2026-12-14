@@ -59,11 +59,19 @@ Sign in as a receptionist and open **Find a patient**. Use a fictional patient�
 
 ### Create Patient and admission handoff
 
-From patient search, choose **Create patient**. Use fictional demographics and an optional contact number in international format. After saving, verify the hospital patient ID and MRN, then choose **Continue to admission** and confirm the same patient is selected. Try registering the same name and date of birth with a new request. Verify the possible match opens for review and that the hospital still has one record. Bed selection and admission submission are future steps.
+From patient search, choose **Create patient**. Use fictional demographics and an optional contact number in international format. After saving, verify the hospital patient ID and MRN, then choose **Continue to admission** and confirm the same patient is selected. Try registering the same name and date of birth with a new request. Verify the possible match opens for review and that the hospital still has one record.
+
+### Admit Patient and active admissions
+
+In the disposable database, use a fictional hospital with a receptionist, a doctor with an active ward assignment, and two available beds. From the selected patient’s admission page, confirm identity, select that ward, and request clinician approval. In a separate browser session, sign in as the assigned doctor, open **Admission requests**, and approve. Back in reception, refresh the admission status, select a bed in the approved ward, and admit the patient. Confirm the same admission ID appears in **Active admissions**. Try two approved patients and two receptionist sessions on the same bed. One should save and the other should be prompted to refresh availability.
 
 ### Ward and bed inventory
 
 As a hospital administrator or receptionist, open **Ward occupancy** or **Bed availability**. In the fictional hospital, compare the ward totals against the bed list and try the **Available** and **Out of service** filters. Change a fictional bed’s readiness in the isolated development database and select **Refresh**. Switch to a hospital with no available beds and verify the empty state and hospital scope. The [backend inventory fixture](https://github.com/abhishek-nexgen-dev/MediShield-AI-Backend/blob/main/src/api/v1/Hospital/__tests__/fixtures/ward-inventory.sql) sets up both scenarios.
+
+### WhatsApp notifications and reminders
+
+Open a patient’s details in reception and locate **WhatsApp notifications**. With Fast2SMS configured on the backend and the worker running, record the patient’s opt-in for the mobile number on file. Choose **Queue notification** or enter a future local time and choose **Queue reminder**. Use **Refresh WhatsApp** to see the queue, cancel pending messages, or record when the patient withdraws opt-in. Backend setup lives in `src/api/v1/WhatsApp/whatsapp.api.doc.md` in the backend repository.
 
 ## Patient portal demo
 

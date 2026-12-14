@@ -5,6 +5,7 @@ import { PublicLayout } from '@/components/layout/PublicLayout';
 import { primaryButton, secondaryButton } from '@/features/home/styles';
 import { HospitalDashboard } from '@/features/hospital/HospitalDashboard.web';
 import { BedAvailability, WardOccupancy } from '@/features/hospital/HospitalInventory.web';
+import { DoctorAdmissionReviews, ReceptionAdmissions } from '@/features/patient-intake/AdmissionsViews.web';
 import { CreatePatientForm } from '@/features/patient-intake/CreatePatientForm.web';
 import { ReceptionPatientDetails } from '@/features/patient-intake/ReceptionPatientDetails.web';
 import { ReceptionPatientSearch } from '@/features/patient-intake/ReceptionPatientSearch.web';
@@ -15,7 +16,7 @@ import type { StaffWorkspaceProps } from './StaffWorkspace';
 
 type WorkspaceState = 'loading' | 'ready' | 'expired' | 'error';
 
-export function StaffWorkspace({ dashboard = false, inventory, wardId, bedFilter, reception, patientId }: StaffWorkspaceProps) {
+export function StaffWorkspace({ dashboard = false, inventory, wardId, bedFilter, reception, patientId, reviewAdmissions }: StaffWorkspaceProps) {
   const { workspace } = useLocalSearchParams<{ workspace: string }>();
   const router = useRouter();
   const [session, setSession] = useState<StaffSession | null>(null);
@@ -107,10 +108,12 @@ export function StaffWorkspace({ dashboard = false, inventory, wardId, bedFilter
   const currentWorkspace = context && staffWorkspaces[context.role];
   const isAdmin = context?.role === 'HOSPITAL_ADMIN';
   const isReceptionist = context?.role === 'RECEPTIONIST';
+  const isDoctor = context?.role === 'DOCTOR';
   const canViewInventory = isAdmin || isReceptionist;
   const canOpenRoute = dashboard ? isAdmin
     : inventory ? canViewInventory
     : reception ? isReceptionist
+    : reviewAdmissions ? isDoctor
     : !isAdmin && currentWorkspace?.slug === workspace;
   if (currentWorkspace && session && !canOpenRoute) {
     return <Redirect href={staffDestination(session)} />;
@@ -136,6 +139,8 @@ export function StaffWorkspace({ dashboard = false, inventory, wardId, bedFilter
             <p className="text-sm text-secondary">Signed in as {session.user.displayName}.</p>
             <div className="flex flex-wrap gap-3">
               {isReceptionist && !reception && !inventory && <Link href="/reception/register" className={primaryButton}>Find a patient</Link>}
+              {isReceptionist && !reception && !inventory && <Link href="/reception/admissions" className={secondaryButton}>Active admissions</Link>}
+              {isDoctor && !reviewAdmissions && <Link href="/doctor/admission-requests" className={secondaryButton}>Admission requests</Link>}
               {(dashboard || (isReceptionist && !inventory && !reception)) && (
                 <>
                   <Link href="/wards" className={secondaryButton}>Ward occupancy</Link>
@@ -171,8 +176,14 @@ export function StaffWorkspace({ dashboard = false, inventory, wardId, bedFilter
         {reception === 'create' && context && isReceptionist && (
           <CreatePatientForm key={context.hospitalId} hospitalId={context.hospitalId} onSessionChange={recheckSession} />
         )}
-        {(reception === 'details' || reception === 'admission') && context && isReceptionist && (
-          <ReceptionPatientDetails key={`${reception}/${context.hospitalId}/${patientId}`} hospitalId={context.hospitalId} patientId={patientId} admission={reception === 'admission'} onSessionChange={recheckSession} />
+        {reception === 'details' && context && isReceptionist && (
+          <ReceptionPatientDetails key={`${context.hospitalId}/${patientId}`} hospitalId={context.hospitalId} patientId={patientId} onSessionChange={recheckSession} />
+        )}
+        {reception === 'admission' && context && isReceptionist && (
+          <ReceptionAdmissions key={`${context.hospitalId}/${patientId}`} hospitalId={context.hospitalId} patientId={patientId} onSessionChange={recheckSession} />
+        )}
+        {reviewAdmissions && context && isDoctor && (
+          <DoctorAdmissionReviews key={context.hospitalId} hospitalId={context.hospitalId} onSessionChange={recheckSession} />
         )}
       </section>
     </PublicLayout>

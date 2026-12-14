@@ -61,9 +61,9 @@ Hospital administrators and receptionists can view live ward occupancy and bed a
 
 The [integrated workflow guide](docs/architecture/integrated-workflow.md) connects the frontend routes, backend APIs, test fixtures, and verification steps.
 
-Resume at **Build Admit Patient and the active admissions list**. See the [frontend to-do](todo.md#next-milestone-from-staff-sign-in-to-patient-admission).
+Reception can request clinician approval for the selected patient, admit the patient to an available bed in the approved ward, and check the saved admission ID in the active admissions list. See the [admission setup](setup.md#admit-patient-and-active-admissions).
 
-Admission will use a verified hospital patient record and an available bed in the same hospital. Verify simultaneous booking, refresh the losing staff member's availability, and confirm that cleaning beds stay unavailable until ready. The backend inventory and pending API work are recorded in the [backend README](https://github.com/abhishek-nexgen-dev/MediShield-AI-Backend/blob/main/Readme.md).
+Resume at **Add admission wristband printing and reprinting**. See the [frontend to-do](todo.md#next-milestone-from-staff-sign-in-to-patient-admission).
 
 ## Overview
 
