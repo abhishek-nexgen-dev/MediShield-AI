@@ -65,6 +65,12 @@ From patient search, choose **Create patient**. Use fictional demographics and a
 
 In the disposable database, use a fictional hospital with a receptionist, a doctor with an active ward assignment, and two available beds. From the selected patient’s admission page, confirm identity, select that ward, and request clinician approval. In a separate browser session, sign in as the assigned doctor, open **Admission requests**, and approve. Back in reception, refresh the admission status, select a bed in the approved ward, and admit the patient. Confirm the same admission ID appears in **Active admissions**. Try two approved patients and two receptionist sessions on the same bed. One should save and the other should be prompted to refresh availability.
 
+### Admission wristbands
+
+Set a stable `WRISTBAND_TOKEN_KEY` of at least 32 characters on the backend and restart the API. `WRISTBAND_TTL_HOURS` defaults to 168 hours.
+
+Sign in as reception and choose **View admission** from **Active admissions**. Select **Generate wristband** and **Print wristband**. Check that the browser print document contains the label and QR. Reload the details page, select **Prepare reprint**, and compare the QR with the original. **Replace wristband** requires confirmation and deactivates the old code. Use a second hospital session to verify that the admission detail and code are out of scope. See the [admission API guide](https://github.com/abhishek-nexgen-dev/MediShield-AI-Backend/blob/main/src/api/v1/Admission/admission.api.doc.md#admission-details-and-wristbands).
+
 ### Ward and bed inventory
 
 As a hospital administrator or receptionist, open **Ward occupancy** or **Bed availability**. In the fictional hospital, compare the ward totals against the bed list and try the **Available** and **Out of service** filters. Change a fictional bed’s readiness in the isolated development database and select **Refresh**. Switch to a hospital with no available beds and verify the empty state and hospital scope. The [backend inventory fixture](https://github.com/abhishek-nexgen-dev/MediShield-AI-Backend/blob/main/src/api/v1/Hospital/__tests__/fixtures/ward-inventory.sql) sets up both scenarios.

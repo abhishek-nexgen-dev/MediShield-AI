@@ -63,7 +63,9 @@ The [integrated workflow guide](docs/architecture/integrated-workflow.md) connec
 
 Reception can request clinician approval for the selected patient, admit the patient to an available bed in the approved ward, and check the saved admission ID in the active admissions list. See the [admission setup](setup.md#admit-patient-and-active-admissions).
 
-Resume at **Add admission wristband printing and reprinting**. See the [frontend to-do](todo.md#next-milestone-from-staff-sign-in-to-patient-admission).
+The admission details page lets reception print, reprint, and replace the admission’s QR wristband. Reprinting keeps the same code and expiry. See the [wristband setup](setup.md#admission-wristbands).
+
+Resume at **Build transfer, discharge, and visit history**. See the [frontend to-do](todo.md#follow-on-milestone-from-admission-to-the-patient-portal).
 
 ## Overview
 

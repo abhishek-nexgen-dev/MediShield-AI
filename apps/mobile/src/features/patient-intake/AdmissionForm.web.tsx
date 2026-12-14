@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 
 import { primaryButton, secondaryButton } from '@/features/home/styles';
@@ -109,6 +110,7 @@ export function AdmissionForm({ hospitalId, patientId, onSessionChange, onAdmitt
     <div role="status" className="space-y-1 rounded-xl bg-accent p-4 text-on-accent">
       <p className="font-semibold">{view.admitted.status === 'ACTIVE' ? 'Patient admitted' : 'Discharge pending'}</p>
       <p className="break-words text-sm">Admission ID {view.admitted.id}</p>
+      <Link className={secondaryButton} href={{ pathname: '/reception/admissions/[admissionId]', params: { admissionId: view.admitted.id } }}>Open admission wristband</Link>
     </div>
   );
 

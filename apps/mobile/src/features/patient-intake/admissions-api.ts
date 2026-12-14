@@ -30,6 +30,10 @@ export type AdmissionRow = Admission & {
   wardName: string | null;
 };
 
+type WristbandSummary = { id: string; expiresAt: string; expired: boolean };
+export type AdmissionDetail = AdmissionRow & { wristband: WristbandSummary | null };
+export type PrintableWristband = Omit<WristbandSummary, 'expired'> & { admissionId: string; qrPayload: string };
+
 type Page<T> = { items: T[]; nextCursor: string | null };
 
 async function request<T>(hospitalId: string, path: string, signal: AbortSignal, body?: object, key?: string) {
@@ -75,4 +79,17 @@ export function listAdmissions(hospitalId: string, signal: AbortSignal, cursor?:
   if (cursor) params.set('cursor', cursor);
   if (patientId) params.set('patientId', patientId);
   return request<Page<AdmissionRow>>(hospitalId, `admissions?${params}`, signal);
+}
+
+export function getAdmission(hospitalId: string, admissionId: string, signal: AbortSignal) {
+  return request<AdmissionDetail>(hospitalId, `admissions/${encodeURIComponent(admissionId)}`, signal);
+}
+
+export function issueWristband(hospitalId: string, admissionId: string, signal: AbortSignal, expectedWristbandId?: string) {
+  return request<PrintableWristband>(hospitalId, `admissions/${encodeURIComponent(admissionId)}/wristbands`, signal,
+    expectedWristbandId ? { replaceExisting: true, expectedWristbandId } : { replaceExisting: false });
+}
+
+export function reprintWristband(hospitalId: string, admissionId: string, wristbandId: string, signal: AbortSignal) {
+  return request<PrintableWristband>(hospitalId, `admissions/${encodeURIComponent(admissionId)}/wristbands/reprint`, signal, { wristbandId });
 }

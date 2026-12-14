@@ -60,6 +60,7 @@ function ActiveAdmissions({ hospitalId, onSessionChange }: Props) {
                   <p className="text-sm text-secondary">MRN {item.mrn} · {item.status === 'ACTIVE' ? 'Active' : 'Discharge pending'}</p>
                   <p className="text-sm text-secondary">{[item.wardName, item.bedLabel].filter(Boolean).join(' · ') || 'No current bed assignment'}</p>
                   <p className="break-words text-sm text-ink">Admission ID {item.id}</p>
+                  <Link className={secondaryButton} href={{ pathname: '/reception/admissions/[admissionId]', params: { admissionId: item.id } }}>View admission</Link>
                 </li>
               ))}
             </ul>

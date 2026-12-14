@@ -7,8 +7,9 @@ export type StaffWorkspaceProps = {
   wardId?: string;
   bedFilter?: string;
   reviewAdmissions?: boolean;
-  reception?: 'search' | 'details' | 'create' | 'admission';
+  reception?: 'search' | 'details' | 'create' | 'admission' | 'admission-detail';
   patientId?: string;
+  admissionId?: string;
 };
 
 export const StaffWorkspace: ComponentType<StaffWorkspaceProps> = () => <Redirect href="/login" />;

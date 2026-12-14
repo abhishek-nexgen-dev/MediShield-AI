@@ -5,6 +5,7 @@ import { PublicLayout } from '@/components/layout/PublicLayout';
 import { primaryButton, secondaryButton } from '@/features/home/styles';
 import { HospitalDashboard } from '@/features/hospital/HospitalDashboard.web';
 import { BedAvailability, WardOccupancy } from '@/features/hospital/HospitalInventory.web';
+import { AdmissionDetails } from '@/features/patient-intake/AdmissionDetails.web';
 import { DoctorAdmissionReviews, ReceptionAdmissions } from '@/features/patient-intake/AdmissionsViews.web';
 import { CreatePatientForm } from '@/features/patient-intake/CreatePatientForm.web';
 import { ReceptionPatientDetails } from '@/features/patient-intake/ReceptionPatientDetails.web';
@@ -16,7 +17,7 @@ import type { StaffWorkspaceProps } from './StaffWorkspace';
 
 type WorkspaceState = 'loading' | 'ready' | 'expired' | 'error';
 
-export function StaffWorkspace({ dashboard = false, inventory, wardId, bedFilter, reception, patientId, reviewAdmissions }: StaffWorkspaceProps) {
+export function StaffWorkspace({ dashboard = false, inventory, wardId, bedFilter, reception, patientId, admissionId, reviewAdmissions }: StaffWorkspaceProps) {
   const { workspace } = useLocalSearchParams<{ workspace: string }>();
   const router = useRouter();
   const [session, setSession] = useState<StaffSession | null>(null);
@@ -77,7 +78,9 @@ export function StaffWorkspace({ dashboard = false, inventory, wardId, bedFilter
         setSession(result.session);
         if (!result.session) setState('expired');
         else if (reception && reception !== 'search' && hospitalId !== session.context.hospitalId
-          && result.session.context.role === 'RECEPTIONIST') router.replace('/reception/register');
+          && result.session.context.role === 'RECEPTIONIST') {
+          router.replace(reception === 'admission-detail' ? '/reception/admissions' : '/reception/register');
+        }
         else if (inventory === 'beds' && wardId && hospitalId !== session.context.hospitalId) router.replace('/beds');
       }
     } catch {
@@ -181,6 +184,9 @@ export function StaffWorkspace({ dashboard = false, inventory, wardId, bedFilter
         )}
         {reception === 'admission' && context && isReceptionist && (
           <ReceptionAdmissions key={`${context.hospitalId}/${patientId}`} hospitalId={context.hospitalId} patientId={patientId} onSessionChange={recheckSession} />
+        )}
+        {reception === 'admission-detail' && context && isReceptionist && (
+          <AdmissionDetails key={`${context.hospitalId}/${admissionId}`} hospitalId={context.hospitalId} hospitalName={context.hospitalName} admissionId={admissionId} onSessionChange={recheckSession} />
         )}
         {reviewAdmissions && context && isDoctor && (
           <DoctorAdmissionReviews key={context.hospitalId} hospitalId={context.hospitalId} onSessionChange={recheckSession} />

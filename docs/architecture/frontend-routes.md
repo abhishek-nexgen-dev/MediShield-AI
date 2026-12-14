@@ -70,6 +70,7 @@ Reception coordinates intake and admissions. Ward staff use the assigned operati
 | `RECEPTIONIST` | Walk-in queue | `/reception/queue` | Planned |
 | `RECEPTIONIST` | Admit Patient | `/reception/admissions?patientId=<id>` | Requests clinician approval and allows bed assignment in the approved ward. Shows the admission ID after saving. |
 | `RECEPTIONIST` | Active admissions | `/reception/admissions` | Lists the hospital’s active and discharge-pending admissions with current bed assignments. |
+| `RECEPTIONIST` | Admission details and wristband | `/reception/admissions/[admissionId]` | Available on web. Shows the saved admission and prepares a wristband for printing, reprinting, or replacement. |
 | `WARD_STAFF` | Assigned tasks and bed readiness | `/ward/tasks` | Planned |
 
 ## Ward and bed inventory
