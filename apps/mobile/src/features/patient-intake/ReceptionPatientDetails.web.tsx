@@ -6,6 +6,7 @@ import { primaryButton, secondaryButton } from '@/features/home/styles';
 import { AdmissionForm } from './AdmissionForm.web';
 import { PatientVisitHistory } from './LifecycleViews.web';
 import { PatientWhatsApp } from './PatientWhatsApp.web';
+import { PortalLinkReview } from './PortalLinkReview.web';
 import { getPatient, hospitalPatientId, identityLabels, ReceptionApiError, receptionErrorMessage, sessionNeedsRestore, type PatientDetails } from './reception-api';
 
 type DetailsState = { status: 'loading' | 'missing' } | { status: 'error'; message: string } | { status: 'ready'; patient: PatientDetails };
@@ -80,6 +81,9 @@ export function ReceptionPatientDetails({ patientId, hospitalId, admission = fal
             <PatientWhatsApp hospitalId={hospitalId} patientId={view.patient.id} onSessionChange={onSessionChange} />
           )}
           {!admission && <PatientVisitHistory patientId={view.patient.id} hospitalId={hospitalId} onSessionChange={onSessionChange} />}
+          {!admission && view.patient.patientStatus !== 'DECEASED' && <PortalLinkReview
+            key={view.patient.id} patientId={view.patient.id} hospitalId={hospitalId} onSessionChange={onSessionChange}
+          />}
         </>
       ) : null}
     </section>

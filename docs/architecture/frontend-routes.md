@@ -66,6 +66,7 @@ Reception coordinates intake and admissions. Ward staff use the assigned operati
 | --- | --- | --- | --- |
 | `RECEPTIONIST` | Patient search by hospital patient ID or MRN | `/reception/register` | Available on web. Open **Find a patient** from `/staff/reception`. |
 | `RECEPTIONIST` | Patient details and visit history | `/reception/patients/[patientId]` | Shows local demographics and visit history. WhatsApp opt-in, notifications, and reminders require backend configuration. |
+| Authorized intake reviewer | Patient portal invitations and review | `/reception/patients/[patientId]` | The **Patient portal linking** section uses a hospital membership with `PATIENT_PORTAL_REVIEW`. It supports verified contact, invitation, review, and revocation. |
 | `RECEPTIONIST` | Create Patient | `/reception/patients/new` | Available on web. Creates a provisional record and returns its hospital patient ID and MRN. Possible matches require review. |
 | `RECEPTIONIST` | Walk-in queue | `/reception/queue` | Planned |
 | `RECEPTIONIST` | Admit Patient | `/reception/admissions?patientId=<id>` | Requests clinician approval and allows bed assignment in the approved ward. Shows the admission ID after saving. |
@@ -120,7 +121,7 @@ The plan defines these screens without fixed Expo paths. All are planned.
 
 ## Patient and Caregiver
 
-Roles `PATIENT` and `CAREGIVER`. The current patient preview is web-only and uses fictional records. Verified access and caregiver grants are planned.
+Roles `PATIENT` and `CAREGIVER`. Verified account access is available on web. The clinical preview uses fictional records. Caregiver grants are planned.
 
 | Page | Route | Status | Intended access |
 | --- | --- | --- | --- |
@@ -130,8 +131,8 @@ Roles `PATIENT` and `CAREGIVER`. The current patient preview is web-only and use
 | Hospital medication list | `/patient/medications/[hospitalId]` | Preview | Prescriptions for one hospital in the demo. |
 | Medication details | `/patient/medications/[hospitalId]/[medicationId]` | Preview | Prescription details and a QR code for the demo view. |
 | Discharge summaries | `/patient/discharge-summaries` | Preview | Released discharge summary examples. |
-| Signup and contact verification | `/patient/signup` | Planned | Patient creates and verifies an account. |
-| Patient record linking | `/patient/link` | Planned | Patient requests or reviews an identity link. |
+| Verified patient sign-in and signup | `/patient-access` | Available on web | Patient verifies their email and signs in with a patient session. |
+| Patient record linking | `/patient-access` | Available on web | Patient submits a hospital invitation and can open an approved link in their own account. |
 | Sharing and caregiver grants | `/patient/sharing` | Planned | Patient reviews, creates, or revokes record access. The records page has a sharing form preview. |
 | Correction requests | `/patient/corrections` | Planned | Patient requests a correction and tracks the outcome. |
 | Account and caregiver access | `/patient/access` | Planned | Patient account recovery and caregiver invitation or grant access. |

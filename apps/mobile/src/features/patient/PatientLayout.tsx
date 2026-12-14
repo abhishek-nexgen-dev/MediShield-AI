@@ -160,12 +160,12 @@ export function PatientLayout() {
               <div>
                 <ShieldCheck size={27} className="mb-3 text-primary" aria-hidden />
                 <h1 className="text-2xl font-semibold tracking-tight">Patient access required</h1>
-                <p className="mt-2 text-sm leading-6 text-secondary">Personal medical records require a verified patient account. Patient sign-in is unavailable in this prototype.</p>
+                <p className="mt-2 text-sm leading-6 text-secondary">Verify your patient account and link your hospital record through the patient portal.</p>
               </div>
               <p className="text-sm text-secondary">Explore the portal with fictional records in a demo session.</p>
               <div className="flex flex-wrap gap-2">
                 <button className={primary} type="button" onClick={() => setDemo(true)}>Open synthetic demo <ArrowUpRight size={16} aria-hidden /></button>
-                <PublicLink href="/login" className={button}>Go to sign in</PublicLink>
+                <PublicLink href="/patient-access" className={button}>Patient sign in</PublicLink>
               </div>
             </section>
           )}

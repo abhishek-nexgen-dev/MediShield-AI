@@ -88,13 +88,24 @@ As a hospital administrator or receptionist, open **Ward occupancy** or **Bed av
 
 Open a patient’s details in reception and locate **WhatsApp notifications**. With Fast2SMS configured on the backend and the worker running, record the patient’s opt-in for the mobile number on file. Choose **Queue notification** or enter a future local time and choose **Queue reminder**. Use **Refresh WhatsApp** to see the queue, cancel pending messages, or record when the patient withdraws opt-in. Backend setup lives in `src/api/v1/WhatsApp/whatsapp.api.doc.md` in the backend repository.
 
+## Verified patient access
+
+Open **Patient Portal** in the homepage footer or visit `/patient-access`. Configure backend SMTP and give the authorized receptionist a `PATIENT_PORTAL_REVIEW` membership permission at the fictional hospital. Use a local SMTP inbox for tests. See the [backend setup and API reference](https://github.com/abhishek-nexgen-dev/MediShield-AI-Backend/blob/main/src/api/v1/PatientPortal/patient-portal.api.doc.md#local-configuration).
+
+1. Create a patient account with a fictional email address, enter the code from the inbox, and choose a password. Sign in and verify the account has zero hospital links.
+2. Sign in as the reviewer and open the patient's existing hospital record. In **Patient portal linking**, enter the reference for the hospital's identity check and confirm the patient and their own email. The reviewer can supply the independently verified email if the record lacks one. Send the invitation.
+3. Sign in as the intended patient and submit the hospital invitation code. Verify that the request is pending and no record is accessible before hospital approval. Try the same code from a second patient account and check that it is refused.
+4. Refresh the reviewer's page, confirm the exact patient and account match, and approve. Refresh the patient account and open its verified link. Revoke it from the reviewer page and verify the account no longer has access to it.
+
+The verified portal currently shows the linked hospital and patient identity. Clinical visits and released documents have their own integration tasks.
+
 ## Patient portal demo
 
-Open **Patient Portal** in the web homepage footer, or browse to `/patient/dashboard`. The sidebar links to Medical Records, Medications, and Discharge Summaries. Select **Open synthetic demo** to start. The demo uses fictional records, sample PDF files and a per-tab session preference. Logging out closes the demo session.
+Open **Explore the demo** from the verified patient portal entry, or browse to `/patient/dashboard`. The sidebar links to Medical Records, Medications, and Discharge Summaries. Select **Open synthetic demo** to start. The demo uses fictional records, sample PDF files and a per-tab session preference. Logging out closes the demo session.
 
 Medications are grouped by hospital. The hospital eye icon opens all prescriptions for that hospital, and the eye icon on a prescription opens its details. Each view generates a QR code locally. The code contains the URL for that synthetic demo view. A new browser still shows the demo access gate. To scan from a phone during development, open the portal using the Expo server’s LAN address before displaying the QR code.
 
-The patient authentication and records services are pending. The portal does not fetch real patient data. Upload and sharing previews demonstrate the forms and keep submission disabled. The fixture PDFs contain no patient identifiers or clinical results.
+Upload and sharing previews demonstrate the forms and keep submission disabled. The fixture PDFs contain no patient identifiers or clinical results.
 
 Run the regression checks from the repository root with Node.js 24.
 

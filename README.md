@@ -51,7 +51,7 @@
 
 The current web app runs through Expo Router in `apps/mobile`. Hospital registration and the Super Admin workspace are connected to the Express API. The workspace supports sign-in, dashboard totals, application details with applicant status, approval and rejection, and confirmed deletion for unprovisioned applications. See the [frontend route reference](docs/architecture/frontend-routes.md) and [hospital onboarding guide](docs/architecture/hospital-registration-frontend.md).
 
-Hospital staff can sign in on web at `/login`, choose an authorized hospital, and restore their role-specific workspace on reload. Native sign-in and password recovery are previews. The patient portal uses synthetic visits, vitals, records, prescriptions, and discharge summaries. Patient verification and live record APIs are pending. See the [staff sign-in setup](setup.md#hospital-staff-sign-in) and [patient portal demo setup](setup.md#patient-portal-demo).
+Hospital staff can sign in on web at `/login`, choose an authorized hospital, and restore their role-specific workspace on reload. At `/patient-access`, patients can verify their email and request access to a hospital record using an invitation. An authorized reviewer approves the link. The patient demo continues to show fictional visits, vitals, prescriptions, and summaries. See the [staff sign-in setup](setup.md#hospital-staff-sign-in) and [verified patient access](setup.md#verified-patient-access).
 
 Hospital administrators land at `/dashboard`, which shows active admissions, bed occupancy, available beds, and recent admissions and discharges for the selected hospital.
 
@@ -65,7 +65,7 @@ Reception can request clinician approval for the selected patient, admit the pat
 
 The admission details page lets reception print and replace a wristband, transfer beds, and see bed assignment history. Patient details shows the hospital’s visit history. Assigned doctors can sign and release the discharge summary, and ward staff can mark a cleaning bed ready. See the [admission lifecycle setup](setup.md#transfer-discharge-and-visit-history).
 
-Resume at **Connect verified patient sign-in and record linking**. See the [frontend to-do](todo.md#follow-on-milestone-from-admission-to-the-patient-portal).
+Resume at **Connect the patient dashboard and visit history**. See the [frontend to-do](todo.md#follow-on-milestone-from-admission-to-the-patient-portal).
 
 ## Overview
 

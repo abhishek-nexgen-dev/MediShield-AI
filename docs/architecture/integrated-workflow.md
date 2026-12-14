@@ -17,6 +17,7 @@ This guide records what is available in the current web prototype, how to verify
 | Assigned doctor | `/doctor/admission-requests` | The assigned clinician can approve or decline an intake request for their ward. |
 | Assigned doctor | `/doctor/admissions`, `/doctor/admissions/[admissionId]` | Draft, sign, and release a discharge summary and discharge a patient under the current assignment. |
 | Assigned ward staff | `/ward/beds` | Mark a cleaned, unoccupied bed ready in an assigned ward. |
+| Patient and authorized intake reviewer | `/patient-access`, `/reception/patients/[patientId]` | Patients verify their email and submit their own invitation. A permitted reviewer approves access to the exact hospital record. [Verified patient access](../../setup.md#verified-patient-access) |
 | Hospital administrator and receptionist | `/wards`, `/beds` | The ward and bed APIs report effective occupancy and stored readiness. **Refresh** reloads the hospital snapshot. [Inventory API and fictional fixtures](https://github.com/abhishek-nexgen-dev/MediShield-AI-Backend/blob/main/src/api/v1/Hospital/ward-bed-inventory.api.doc.md) |
 | Patient demo visitor | `/patient/dashboard`, `/patient/medical-records`, `/patient/medications`, `/patient/discharge-summaries` | The demo opens independently of the staff session and uses fictional records and sample documents. |
 
@@ -57,6 +58,8 @@ The admission wristband workflow passed Chromium and disposable PostgreSQL check
 
 The transfer and discharge workflow passed Chromium and disposable PostgreSQL checks for concurrent transfers, access scope, dose review guards, immutable signed summaries, idempotent discharge and release, preserved visit history, wristband and device closure, and ward staff returning a cleaned bed to availability. The repository checks passed with 100 backend tests, four frontend test files, TypeScript, ESLint, and production web export.
 
+Verified patient access passed Chromium and disposable PostgreSQL checks with a local SMTP inbox. Coverage included email verification, unlinked sessions, reviewer permissions, cross-account and cross-hospital denials, missing email on an older record, approval, rejection, refresh, revocation, and sign-out. The schema upgrade preserved existing visits and the row-level checks passed under a non-superuser. The repository checks passed with 104 backend tests, four frontend test files, TypeScript, ESLint, and production web export.
+
 ## Next delivery checkpoint
 
-The next task is **Connect verified patient sign-in and record linking**. Live patient records, native staff sign-in, and password recovery UI integration remain pending. See the [frontend to-do](../../todo.md#follow-on-milestone-from-admission-to-the-patient-portal).
+The next task is **Connect the patient dashboard and visit history**. Live clinical records, native staff sign-in, and password recovery UI integration remain pending. See the [frontend to-do](../../todo.md#follow-on-milestone-from-admission-to-the-patient-portal).
