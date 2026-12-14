@@ -71,6 +71,15 @@ Set a stable `WRISTBAND_TOKEN_KEY` of at least 32 characters on the backend and 
 
 Sign in as reception and choose **View admission** from **Active admissions**. Select **Generate wristband** and **Print wristband**. Check that the browser print document contains the label and QR. Reload the details page, select **Prepare reprint**, and compare the QR with the original. **Replace wristband** requires confirmation and deactivates the old code. Use a second hospital session to verify that the admission detail and code are out of scope. See the [admission API guide](https://github.com/abhishek-nexgen-dev/MediShield-AI-Backend/blob/main/src/api/v1/Admission/admission.api.doc.md#admission-details-and-wristbands).
 
+### Transfer, discharge, and visit history
+
+1. As reception, open a fictional admission, select **Transfer bed**, choose a ready bed, and confirm with a reason. Check that the admission ID stays the same and **Bed assignment history** shows both placements.
+2. As a doctor assigned to the current ward or admission, open **Assigned admissions**. Create and edit a draft, review the saved content, sign, and confirm discharge. Try signing with a scheduled fictional dose and verify that the API requires review before signing. After discharge, review and release the signed patient copy.
+3. As reception, verify the closed visit remains in **Visit history** and its wristband no longer resolves. The recorded summary release is available for future verified patient access.
+4. Verify that the vacated bed is unavailable. As ward staff assigned to that ward, open **Beds awaiting cleaning** and mark the bed ready. Refresh **Bed availability** as reception and confirm it can be assigned again.
+
+See the [admission API guide](https://github.com/abhishek-nexgen-dev/MediShield-AI-Backend/blob/main/src/api/v1/Admission/admission.api.doc.md#transfer-discharge-and-visit-history).
+
 ### Ward and bed inventory
 
 As a hospital administrator or receptionist, open **Ward occupancy** or **Bed availability**. In the fictional hospital, compare the ward totals against the bed list and try the **Available** and **Out of service** filters. Change a fictional bed’s readiness in the isolated development database and select **Refresh**. Switch to a hospital with no available beds and verify the empty state and hospital scope. The [backend inventory fixture](https://github.com/abhishek-nexgen-dev/MediShield-AI-Backend/blob/main/src/api/v1/Hospital/__tests__/fixtures/ward-inventory.sql) sets up both scenarios.

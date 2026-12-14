@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { primaryButton, secondaryButton } from '@/features/home/styles';
 
 import { getAdmission, issueWristband, reprintWristband, type AdmissionDetail } from './admissions-api';
+import { BedHistory, BedTransfer } from './LifecycleViews.web';
 import { hospitalPatientId, ReceptionApiError, sessionNeedsRestore } from './reception-api';
 
 const errors: Record<string, string> = {
@@ -27,6 +28,7 @@ export function AdmissionDetails({ hospitalId, hospitalName, admissionId, onSess
   const [pending, setPending] = useState(false);
   const [confirmReplace, setConfirmReplace] = useState(false);
   const [message, setMessage] = useState('');
+  const [notice, setNotice] = useState('');
   const [qr, setQr] = useState('');
   const operation = useRef<AbortController | null>(null);
   const preview = useRef<HTMLDivElement>(null);
@@ -51,11 +53,12 @@ export function AdmissionDetails({ hospitalId, hospitalName, admissionId, onSess
     printFrame.current?.remove();
   }, []);
 
-  function refresh() {
+  function refresh(nextNotice = '') {
     setQr('');
     setMessage('');
     setConfirmReplace(false);
     setView(null);
+    setNotice(nextNotice);
     setAttempt((current) => current + 1);
   }
 
@@ -135,6 +138,7 @@ export function AdmissionDetails({ hospitalId, hospitalName, admissionId, onSess
     <section className="space-y-4 rounded-3xl border border-border bg-surface p-5 sm:p-8">
       <Link className={secondaryButton} href="/reception/admissions">Back to active admissions</Link>
       <h2 className="text-2xl font-bold text-ink">Admission details</h2>
+      {notice && <p role="status" className="text-sm text-secondary">{notice}</p>}
       {!validId || view === 'missing' ? (
         <p role="status" className="text-sm text-secondary">Admission not found in the selected hospital.</p>
       ) : view === 'error' ? (
@@ -143,10 +147,16 @@ export function AdmissionDetails({ hospitalId, hospitalName, admissionId, onSess
         <>
           <div className="space-y-1">
             <h3 className="font-semibold text-ink">{view.patientName}</h3>
-            <p className="text-sm text-secondary">MRN {view.mrn} · {view.status === 'DISCHARGE_PENDING' ? 'Discharge pending' : view.status === 'ACTIVE' ? 'Active' : view.status}</p>
+            <p className="text-sm text-secondary">MRN {view.mrn} · {view.status === 'DISCHARGE_PENDING' ? 'Discharge pending' : view.status[0] + view.status.slice(1).toLowerCase()}</p>
             <p className="text-sm text-secondary">{[view.wardName, view.bedLabel].filter(Boolean).join(' · ') || 'No current bed assignment'}</p>
+            {view.dischargedAt && <p className="text-sm text-secondary">Discharged {new Date(view.dischargedAt).toLocaleString()}</p>}
             <p className="break-words text-sm text-secondary">Admission ID {view.id}</p>
+            <Link className={secondaryButton} href={{ pathname: '/reception/patients/[patientId]', params: { patientId: view.patientId } }}>Patient details and visits</Link>
           </div>
+          {(view.status === 'ACTIVE' || view.status === 'DISCHARGE_PENDING') && view.bedId && <BedTransfer
+            admission={view} hospitalId={hospitalId} onSessionChange={onSessionChange} onTransferred={() => refresh('Bed transfer saved.')}
+          />}
+          <BedHistory admissionId={view.id} hospitalId={hospitalId} onSessionChange={onSessionChange} />
           <div className="space-y-3 border-t border-border pt-4">
             <h3 className="font-bold text-ink">Admission wristband</h3>
             {view.status === 'ACTIVE' || view.status === 'DISCHARGE_PENDING' ? (
@@ -188,7 +198,7 @@ export function AdmissionDetails({ hospitalId, hospitalName, admissionId, onSess
         </>
       ) : <p role="status" className="text-sm text-secondary">Loading admission details…</p>}
       {message && <p role="alert" className="text-sm text-secondary">{message}</p>}
-      {validId && <button className={secondaryButton} type="button" disabled={pending} onClick={refresh}>Refresh admission</button>}
+      {validId && <button className={secondaryButton} type="button" disabled={pending} onClick={() => refresh()}>Refresh admission</button>}
     </section>
   );
 }

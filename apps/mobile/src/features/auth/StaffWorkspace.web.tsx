@@ -8,6 +8,7 @@ import { BedAvailability, WardOccupancy } from '@/features/hospital/HospitalInve
 import { AdmissionDetails } from '@/features/patient-intake/AdmissionDetails.web';
 import { DoctorAdmissionReviews, ReceptionAdmissions } from '@/features/patient-intake/AdmissionsViews.web';
 import { CreatePatientForm } from '@/features/patient-intake/CreatePatientForm.web';
+import { CleaningBeds, DoctorAdmissionDetails, DoctorAdmissionsList } from '@/features/patient-intake/LifecycleViews.web';
 import { ReceptionPatientDetails } from '@/features/patient-intake/ReceptionPatientDetails.web';
 import { ReceptionPatientSearch } from '@/features/patient-intake/ReceptionPatientSearch.web';
 
@@ -17,7 +18,7 @@ import type { StaffWorkspaceProps } from './StaffWorkspace';
 
 type WorkspaceState = 'loading' | 'ready' | 'expired' | 'error';
 
-export function StaffWorkspace({ dashboard = false, inventory, wardId, bedFilter, reception, patientId, admissionId, reviewAdmissions }: StaffWorkspaceProps) {
+export function StaffWorkspace({ dashboard = false, inventory, wardId, bedFilter, reception, patientId, admissionId, reviewAdmissions, doctorAdmissions, cleaningBeds }: StaffWorkspaceProps) {
   const { workspace } = useLocalSearchParams<{ workspace: string }>();
   const router = useRouter();
   const [session, setSession] = useState<StaffSession | null>(null);
@@ -81,7 +82,10 @@ export function StaffWorkspace({ dashboard = false, inventory, wardId, bedFilter
           && result.session.context.role === 'RECEPTIONIST') {
           router.replace(reception === 'admission-detail' ? '/reception/admissions' : '/reception/register');
         }
-        else if (inventory === 'beds' && wardId && hospitalId !== session.context.hospitalId) router.replace('/beds');
+        else if (hospitalId !== session.context.hospitalId) {
+          if (inventory === 'beds' && wardId) router.replace('/beds');
+          if (doctorAdmissions === 'details' && result.session.context.role === 'DOCTOR') router.replace('/doctor/admissions');
+        }
       }
     } catch {
       setMessage('Could not switch hospitals. Try again.');
@@ -112,11 +116,13 @@ export function StaffWorkspace({ dashboard = false, inventory, wardId, bedFilter
   const isAdmin = context?.role === 'HOSPITAL_ADMIN';
   const isReceptionist = context?.role === 'RECEPTIONIST';
   const isDoctor = context?.role === 'DOCTOR';
+  const isWardStaff = context?.role === 'WARD_STAFF';
   const canViewInventory = isAdmin || isReceptionist;
   const canOpenRoute = dashboard ? isAdmin
     : inventory ? canViewInventory
     : reception ? isReceptionist
-    : reviewAdmissions ? isDoctor
+    : reviewAdmissions || doctorAdmissions ? isDoctor
+    : cleaningBeds ? isWardStaff
     : !isAdmin && currentWorkspace?.slug === workspace;
   if (currentWorkspace && session && !canOpenRoute) {
     return <Redirect href={staffDestination(session)} />;
@@ -144,6 +150,8 @@ export function StaffWorkspace({ dashboard = false, inventory, wardId, bedFilter
               {isReceptionist && !reception && !inventory && <Link href="/reception/register" className={primaryButton}>Find a patient</Link>}
               {isReceptionist && !reception && !inventory && <Link href="/reception/admissions" className={secondaryButton}>Active admissions</Link>}
               {isDoctor && !reviewAdmissions && <Link href="/doctor/admission-requests" className={secondaryButton}>Admission requests</Link>}
+              {isDoctor && !doctorAdmissions && <Link href="/doctor/admissions" className={secondaryButton}>Assigned admissions</Link>}
+              {isWardStaff && !cleaningBeds && <Link href="/ward/beds" className={secondaryButton}>Beds awaiting cleaning</Link>}
               {(dashboard || (isReceptionist && !inventory && !reception)) && (
                 <>
                   <Link href="/wards" className={secondaryButton}>Ward occupancy</Link>
@@ -190,6 +198,15 @@ export function StaffWorkspace({ dashboard = false, inventory, wardId, bedFilter
         )}
         {reviewAdmissions && context && isDoctor && (
           <DoctorAdmissionReviews key={context.hospitalId} hospitalId={context.hospitalId} onSessionChange={recheckSession} />
+        )}
+        {doctorAdmissions === 'list' && context && isDoctor && (
+          <DoctorAdmissionsList key={context.hospitalId} hospitalId={context.hospitalId} onSessionChange={recheckSession} />
+        )}
+        {doctorAdmissions === 'details' && context && isDoctor && (
+          <DoctorAdmissionDetails key={`${context.hospitalId}/${admissionId}`} hospitalId={context.hospitalId} admissionId={admissionId} onSessionChange={recheckSession} />
+        )}
+        {cleaningBeds && context && isWardStaff && (
+          <CleaningBeds key={context.hospitalId} hospitalId={context.hospitalId} onSessionChange={recheckSession} />
         )}
       </section>
     </PublicLayout>

@@ -65,12 +65,13 @@ Reception coordinates intake and admissions. Ward staff use the assigned operati
 | Role | Page | Route | Status |
 | --- | --- | --- | --- |
 | `RECEPTIONIST` | Patient search by hospital patient ID or MRN | `/reception/register` | Available on web. Open **Find a patient** from `/staff/reception`. |
-| `RECEPTIONIST` | Patient details for intake verification | `/reception/patients/[patientId]` | Available on web. Shows local intake demographics and provides WhatsApp opt-in, notifications, and reminders when the backend is configured. |
+| `RECEPTIONIST` | Patient details and visit history | `/reception/patients/[patientId]` | Shows local demographics and visit history. WhatsApp opt-in, notifications, and reminders require backend configuration. |
 | `RECEPTIONIST` | Create Patient | `/reception/patients/new` | Available on web. Creates a provisional record and returns its hospital patient ID and MRN. Possible matches require review. |
 | `RECEPTIONIST` | Walk-in queue | `/reception/queue` | Planned |
 | `RECEPTIONIST` | Admit Patient | `/reception/admissions?patientId=<id>` | Requests clinician approval and allows bed assignment in the approved ward. Shows the admission ID after saving. |
 | `RECEPTIONIST` | Active admissions | `/reception/admissions` | Lists the hospital’s active and discharge-pending admissions with current bed assignments. |
-| `RECEPTIONIST` | Admission details and wristband | `/reception/admissions/[admissionId]` | Available on web. Shows the saved admission and prepares a wristband for printing, reprinting, or replacement. |
+| `RECEPTIONIST` | Admission details, bed transfer, and wristband | `/reception/admissions/[admissionId]` | Shows the saved admission and bed history. Supports bed transfer and wristband printing, reprinting, and replacement for an open admission. |
+| `WARD_STAFF` | Beds awaiting cleaning | `/ward/beds` | Lists unoccupied beds in cleaning in assigned wards. Ward staff can mark a cleaned bed ready. |
 | `WARD_STAFF` | Assigned tasks and bed readiness | `/ward/tasks` | Planned |
 
 ## Ward and bed inventory
@@ -86,7 +87,9 @@ Hospital administrators and receptionists can open these read-only web pages fro
 
 Doctors assigned to a ward can review its assigned intake requests at `/doctor/admission-requests` from the doctor workspace.
 
-All clinical pages below are planned. Shared pages use hospital, assignment, and admission scope. The backend determines which actions each role can perform.
+The doctor workspace lists assigned admissions at `/doctor/admissions`. At `/doctor/admissions/[admissionId]`, the doctor can review bed history, save and sign a discharge summary, discharge the patient, and release the signed summary for patient access. Access uses an admission or ward assignment.
+
+The remaining clinical pages below are planned. Shared pages use hospital, assignment, and admission scope. The backend determines which actions each role can perform.
 
 | Page | Planned web route | Intended roles |
 | --- | --- | --- |
@@ -97,7 +100,7 @@ All clinical pages below are planned. Shared pages use hospital, assignment, and
 | Reports, upload, and verification | `/admissions/[id]/reports` | `LAB_TECH`, `DOCTOR`, and `NURSE` within their assigned permissions. |
 | Lab report queue and history | Path to be assigned | `LAB_TECH` |
 | Research results for an admission | `/admissions/[id]/research` | Research-authorized clinicians. |
-| Discharge review and referral creation | `/admissions/[id]/discharge` | Assigned `DOCTOR` |
+| Referral creation | Path to be assigned | Assigned `DOCTOR` |
 
 ### Native nursing screens
 

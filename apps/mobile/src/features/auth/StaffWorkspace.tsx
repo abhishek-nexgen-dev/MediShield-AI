@@ -7,6 +7,8 @@ export type StaffWorkspaceProps = {
   wardId?: string;
   bedFilter?: string;
   reviewAdmissions?: boolean;
+  doctorAdmissions?: 'list' | 'details';
+  cleaningBeds?: boolean;
   reception?: 'search' | 'details' | 'create' | 'admission' | 'admission-detail';
   patientId?: string;
   admissionId?: string;

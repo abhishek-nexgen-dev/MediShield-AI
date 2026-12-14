@@ -25,7 +25,7 @@ Checked items reflect what is implemented for the scope described. A checked **P
 
 ## Next milestone from staff sign-in to patient admission
 
-This milestone is complete. The next task is **Build transfer, discharge, and visit history** in the follow-on milestone below.
+This milestone is complete. The next task is **Connect verified patient sign-in and record linking** in the follow-on milestone below.
 
 1. [x] **Connect web staff sign-in and restore the selected hospital session.** The staff flow uses login, current user, refresh, and sign-out APIs. Verified direct routing for one hospital, selection and switching for multiple hospitals, invalid credentials, refresh after access cookie expiry, rejection of expired sessions, and sign-out in Chromium against isolated PostgreSQL. See the [staff routes](docs/architecture/frontend-routes.md#hospital-staff-workspaces).
 2. [x] **Build the hospital dashboard.** The hospital admin page shows live active admissions, occupancy, available beds, and recent activity for the selected hospital. Verified loading, error and retry, a populated hospital, an empty hospital, hospital switching, and role restrictions in Chromium with fictional records in isolated PostgreSQL.
@@ -37,7 +37,7 @@ This milestone is complete. The next task is **Build transfer, discharge, and vi
 
 ## Follow-on milestone from admission to the patient portal
 
-- [ ] **Build transfer, discharge, and visit history.** Extend the admission details page with bed transfer, discharge, and summary release through lifecycle APIs. Verify that transfer and discharge close the previous bed assignment and preserve visit history for authorized staff. After discharge, verify a bed in cleaning stays unavailable for a new admission until staff mark it ready and the admission’s wristband no longer resolves.
+- [x] **Build transfer, discharge, and visit history.** Reception transfers patients and sees hospital visit and bed history. Assigned doctors draft, sign, discharge, and release a summary. Ward staff mark unoccupied cleaning beds ready. Chromium and isolated PostgreSQL verified competing transfers to one bed, scope checks, unresolved-dose blocking, discharge retry, preserved assignments, wristband revocation, and cleaning before return to availability. See the [lifecycle setup](setup.md#transfer-discharge-and-visit-history).
 - [ ] **Connect verified patient sign-in and record linking.** Replace the demo session with patient account verification and a link to the correct hospital record. Depends on patient authentication and record-linking APIs. Verify unlinked accounts and rejection of access to another patient's record.
 - [ ] **Connect the patient dashboard and visit history.** Replace synthetic visits and dashboard totals with data scoped to the verified patient. Test a patient with no visits, an active admission, and a released discharge summary.
 - [ ] **Connect medical records, prescriptions, and discharge summaries.** Replace sample files and medication history with released records from patient-scoped APIs. Verify that a patient can download a released document and an unreleased document stays unavailable.

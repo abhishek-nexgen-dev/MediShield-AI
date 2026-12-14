@@ -12,9 +12,11 @@ This guide records what is available in the current web prototype, how to verify
 | Hospital administrator | `/dashboard` | The hospital profile and `GET /api/v1/hospital-admin/dashboard` supply identity, active admission counts, occupancy, and recent activity for the selected hospital. |
 | Receptionist | `/staff/reception`, `/reception/register`, `/reception/patients/new`, `/reception/patients/[patientId]` | The patient API looks up an exact local ID or MRN, reads intake demographics, and saves provisional records. Creation returns a local patient ID and MRN. A possible duplicate opens for review. [Reception API](https://github.com/abhishek-nexgen-dev/MediShield-AI-Backend/blob/main/src/api/v1/Patient/patient.api.doc.md) |
 | Receptionist | `/reception/admissions?patientId=<id>`, `/reception/admissions` | Confirm the selected patient, request clinician approval, select an available bed in the approved ward, and save the admission. The active list displays the new admission ID. |
-| Receptionist | `/reception/admissions/[admissionId]` | The admission API returns intake details and current wristband metadata. Reception can issue or replace a wristband and prepare a same-code reprint. [Wristband setup](../../setup.md#admission-wristbands) |
+| Receptionist | `/reception/admissions/[admissionId]`, `/reception/patients/[patientId]` | Transfer a patient to a ready bed, review bed and visit history, and issue, reprint, or replace a wristband for an open admission. [Admission lifecycle](../../setup.md#transfer-discharge-and-visit-history) |
 | Receptionist | `/reception/patients/[patientId]` | With the Fast2SMS sender and worker configured, reception can record opt-in, queue a WhatsApp notification, or schedule a reminder. [WhatsApp setup](../../setup.md#whatsapp-notifications-and-reminders) |
 | Assigned doctor | `/doctor/admission-requests` | The assigned clinician can approve or decline an intake request for their ward. |
+| Assigned doctor | `/doctor/admissions`, `/doctor/admissions/[admissionId]` | Draft, sign, and release a discharge summary and discharge a patient under the current assignment. |
+| Assigned ward staff | `/ward/beds` | Mark a cleaned, unoccupied bed ready in an assigned ward. |
 | Hospital administrator and receptionist | `/wards`, `/beds` | The ward and bed APIs report effective occupancy and stored readiness. **Refresh** reloads the hospital snapshot. [Inventory API and fictional fixtures](https://github.com/abhishek-nexgen-dev/MediShield-AI-Backend/blob/main/src/api/v1/Hospital/ward-bed-inventory.api.doc.md) |
 | Patient demo visitor | `/patient/dashboard`, `/patient/medical-records`, `/patient/medications`, `/patient/discharge-summaries` | The demo opens independently of the staff session and uses fictional records and sample documents. |
 
@@ -53,6 +55,8 @@ On 14 December 2026 the admission workflow passed its Chromium and disposable Po
 
 The admission wristband workflow passed Chromium and disposable PostgreSQL checks for the browser print document, same-code reprinting, concurrent issuance, replacement, expiry, closure, audit, and hospital isolation. The repository checks passed with 96 backend tests, four frontend test files, TypeScript, ESLint, and production web export. Physical printer verification remains pending.
 
+The transfer and discharge workflow passed Chromium and disposable PostgreSQL checks for concurrent transfers, access scope, dose review guards, immutable signed summaries, idempotent discharge and release, preserved visit history, wristband and device closure, and ward staff returning a cleaned bed to availability. The repository checks passed with 100 backend tests, four frontend test files, TypeScript, ESLint, and production web export.
+
 ## Next delivery checkpoint
 
-The next task is **Build transfer, discharge, and visit history**. Verified patient sign-in, live patient records, native staff sign-in, and password recovery UI integration remain pending. See the [frontend to-do](../../todo.md#follow-on-milestone-from-admission-to-the-patient-portal).
+The next task is **Connect verified patient sign-in and record linking**. Live patient records, native staff sign-in, and password recovery UI integration remain pending. See the [frontend to-do](../../todo.md#follow-on-milestone-from-admission-to-the-patient-portal).

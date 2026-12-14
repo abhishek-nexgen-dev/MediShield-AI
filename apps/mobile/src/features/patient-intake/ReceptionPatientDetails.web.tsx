@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { primaryButton, secondaryButton } from '@/features/home/styles';
 
 import { AdmissionForm } from './AdmissionForm.web';
+import { PatientVisitHistory } from './LifecycleViews.web';
 import { PatientWhatsApp } from './PatientWhatsApp.web';
 import { getPatient, hospitalPatientId, identityLabels, ReceptionApiError, receptionErrorMessage, sessionNeedsRestore, type PatientDetails } from './reception-api';
 
@@ -78,6 +79,7 @@ export function ReceptionPatientDetails({ patientId, hospitalId, admission = fal
           {!admission && view.patient.patientStatus !== 'DECEASED' && (
             <PatientWhatsApp hospitalId={hospitalId} patientId={view.patient.id} onSessionChange={onSessionChange} />
           )}
+          {!admission && <PatientVisitHistory patientId={view.patient.id} hospitalId={hospitalId} onSessionChange={onSessionChange} />}
         </>
       ) : null}
     </section>
