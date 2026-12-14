@@ -1,12 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
 
-import { secondaryButton } from '@/features/home/styles';
+import { secondaryButton, surfaceCard, webField } from '@/features/home/styles';
 
 import { usePlatform } from './PlatformLayout';
 import { applicantStatuses, applicationStatuses, hospitalStatuses, platformPageSize, type ApplicantStatus, type ApplicationStatus, type HospitalStatus, type PlatformPage } from './platformApi';
 
-export const panel = 'rounded-2xl border border-border bg-surface';
-export const control = 'min-h-11 w-full rounded-lg border border-control bg-surface px-3 py-2 text-sm text-ink';
+export const panel = surfaceCard;
+export const control = webField;
 export const dateFormatter = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
 
 export function DisplayDate({ value }: { value: string | null }) {

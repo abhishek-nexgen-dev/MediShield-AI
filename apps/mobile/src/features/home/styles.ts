@@ -3,10 +3,14 @@ import type { HomeTheme } from './theme';
 export const container = 'mx-auto w-[calc(100%-2rem)] max-w-[76rem] sm:w-[calc(100%-3rem)]';
 
 const button =
-  'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-center text-sm font-semibold leading-tight no-underline';
+  'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-center text-sm font-semibold leading-tight no-underline motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-60';
 
 export const primaryButton = `${button} border-primary bg-primary text-on-primary hover:border-primary-hover hover:bg-primary-hover`;
-export const secondaryButton = `${button} border-control bg-surface text-ink hover:bg-subtle`;
+export const secondaryButton = `${button} border-control bg-surface text-ink hover:border-primary hover:bg-subtle`;
+
+export const surfaceCard = 'rounded-[1.5rem] border border-border bg-surface shadow-[0_14px_40px_-24px_var(--surface-shadow)]';
+export const webField = 'min-h-12 w-full rounded-xl border border-control bg-surface px-3.5 py-2.5 text-base leading-6 text-ink placeholder:text-muted focus:border-primary disabled:opacity-60';
+export const pageTitle = 'text-[clamp(2rem,4vw,2.875rem)] font-semibold leading-[1.05] tracking-[-.045em] text-ink';
 
 const colorSchemes: Record<HomeTheme, string> = {
   light: '[color-scheme:light]',
@@ -29,6 +33,7 @@ const homeTheme = [
   '[--home-accent:light-dark(#ecfdf5,#123b2c)]',
   '[--home-on-accent:light-dark(#065f46,#a7f3d0)]',
   '[--home-focus:light-dark(#047857,#6ee7b7)]',
+  '[--surface-shadow:light-dark(#17433442,#0009)]',
 ].join(' ');
 
 export function homepageClasses(theme: HomeTheme) {

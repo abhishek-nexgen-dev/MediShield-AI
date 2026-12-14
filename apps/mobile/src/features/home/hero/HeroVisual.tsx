@@ -7,7 +7,7 @@ import { DashboardPreview } from './DashboardPreview';
 export function HeroVisual() {
   return (
     <div className="relative min-w-0">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border bg-subtle">
+      <div className="relative aspect-[6/5] overflow-hidden rounded-[1.5rem] border border-border bg-subtle shadow-[0_28px_55px_-35px_var(--surface-shadow)]">
         <Image
           source={heroPhoto.source}
           accessibilityLabel={heroPhoto.alt}
@@ -17,7 +17,7 @@ export function HeroVisual() {
           style={StyleSheet.absoluteFill}
         />
       </div>
-      <div className="mt-3 sm:absolute sm:bottom-5 sm:left-5 sm:mt-0">
+      <div className="absolute bottom-3 left-3 right-3 sm:bottom-5 sm:left-5 sm:right-auto">
         <DashboardPreview />
       </div>
     </div>

@@ -1,10 +1,11 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 
-import { primaryButton, secondaryButton } from '@/features/home/styles';
+import { Icon } from '@/features/home/Icon';
+import { primaryButton, secondaryButton, webField } from '@/features/home/styles';
 import { type ReviewState, PortalError, issueInvitation, reviewRequest, reviewState, revokeLink } from '@/features/patient/portal-api';
 
 const label = 'block space-y-1 text-sm font-medium text-ink';
-const input = 'block w-full rounded-xl border border-control bg-surface px-3 py-2 text-ink';
+const input = webField;
 const errors: Record<string, string> = {
   CONTACT_REQUIRED: 'The hospital record needs a verified email.',
   CONTACT_MISMATCH: 'The verified email differs from the one on the hospital record.',
@@ -106,9 +107,12 @@ export function PortalLinkReview({ hospitalId, patientId, onSessionChange }: {
   }
 
   if (!view || view === 'hidden') return null;
-  return <section className="space-y-3 border-t border-border pt-4">
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <h3 className="text-lg font-bold text-ink">Patient portal linking</h3>
+  return <section className="space-y-4 rounded-2xl border border-border bg-subtle p-4 sm:p-5">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-surface text-primary"><Icon name="link" /></span>
+        <h3 className="text-lg font-semibold tracking-tight text-ink">Patient portal linking</h3>
+      </div>
       <button className={secondaryButton} type="button" disabled={pending} onClick={refresh}>Refresh portal status</button>
     </div>
     {notice && <p role="status" className="text-sm text-secondary">{notice}</p>}

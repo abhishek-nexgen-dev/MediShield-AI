@@ -2,7 +2,8 @@ import { Link, Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 
 import { useCallback, useRef, useState } from 'react';
 
 import { PublicLayout } from '@/components/layout/PublicLayout';
-import { primaryButton, secondaryButton } from '@/features/home/styles';
+import { Icon } from '@/features/home/Icon';
+import { primaryButton, secondaryButton, surfaceCard } from '@/features/home/styles';
 import { HospitalDashboard } from '@/features/hospital/HospitalDashboard.web';
 import { BedAvailability, WardOccupancy } from '@/features/hospital/HospitalInventory.web';
 import { AdmissionDetails } from '@/features/patient-intake/AdmissionDetails.web';
@@ -118,6 +119,8 @@ export function StaffWorkspace({ dashboard = false, inventory, wardId, bedFilter
   const isDoctor = context?.role === 'DOCTOR';
   const isWardStaff = context?.role === 'WARD_STAFF';
   const canViewInventory = isAdmin || isReceptionist;
+  const showReceptionActions = isReceptionist && !reception && !inventory;
+  const showWorkspaceActions = dashboard || showReceptionActions || isDoctor || (isWardStaff && !cleaningBeds) || reception === 'admission';
   const canOpenRoute = dashboard ? isAdmin
     : inventory ? canViewInventory
     : reception ? isReceptionist
@@ -130,29 +133,41 @@ export function StaffWorkspace({ dashboard = false, inventory, wardId, bedFilter
 
   return (
     <PublicLayout title={`${currentWorkspace?.title ?? 'Staff workspace'} | MediShield AI`} description="Hospital staff workspace">
-      <section className={`mx-auto w-full flex-1 space-y-6 px-5 py-12 sm:px-10 ${dashboard || inventory ? 'max-w-6xl' : 'max-w-3xl'}`}>
-        {state === 'loading' && <p role="status" className="text-secondary">Checking your hospital session…</p>}
+      <section className={`mx-auto w-full flex-1 space-y-5 px-4 py-7 sm:px-7 sm:py-10 ${dashboard || inventory ? 'max-w-6xl' : 'max-w-4xl'}`}>
+        {state === 'loading' && <p role="status" className={`${surfaceCard} p-5 text-sm text-secondary`}>Checking your hospital session…</p>}
         {state === 'error' && (
-          <div className="space-y-4">
+          <div className={`${surfaceCard} space-y-4 p-5`}>
             <p role="alert" className="text-secondary">Could not check your hospital session.</p>
-            <button className="min-h-12 rounded-xl bg-primary px-4 font-semibold text-on-primary" onClick={recheckSession}>Try again</button>
+            <button type="button" className={primaryButton} onClick={recheckSession}>Try again</button>
           </div>
         )}
         {context && session && currentWorkspace && (
-          <div className="space-y-6 rounded-3xl border border-border bg-surface p-5 sm:p-8">
-            <div className="space-y-2">
-              <p className="text-sm font-medium text-secondary">{context.hospitalCode}</p>
-              <h1 className="text-3xl font-bold text-ink">{context.hospitalName}</h1>
-              <p className="text-lg text-secondary">{currentWorkspace.title}</p>
+          <header className={`${surfaceCard} overflow-hidden`}>
+            <div className="flex flex-wrap items-start justify-between gap-4 bg-[linear-gradient(115deg,var(--home-accent),var(--home-surface)_70%)] p-5 sm:p-7">
+              <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-surface text-primary sm:size-12"><Icon name="hospital" size={22} /></span>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-on-accent">{currentWorkspace.title}</p>
+                  <h1 className="mt-1 break-words text-2xl font-semibold leading-tight tracking-[-.04em] text-ink sm:text-4xl">{context.hospitalName}</h1>
+                  <p className="mt-2 break-words text-sm text-secondary">{context.hospitalCode} · Signed in as {session.user.displayName}</p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {staffHospitals(session).length > 1 && (
+                  <button type="button" disabled={pending} aria-expanded={picking} onClick={() => setPicking(!picking)} className={secondaryButton}>
+                    {picking ? 'Cancel hospital switch' : 'Switch hospital'}
+                  </button>
+                )}
+                <button type="button" disabled={pending} onClick={signOut} className={secondaryButton}>Sign out</button>
+              </div>
             </div>
-            <p className="text-sm text-secondary">Signed in as {session.user.displayName}.</p>
-            <div className="flex flex-wrap gap-3">
-              {isReceptionist && !reception && !inventory && <Link href="/reception/register" className={primaryButton}>Find a patient</Link>}
-              {isReceptionist && !reception && !inventory && <Link href="/reception/admissions" className={secondaryButton}>Active admissions</Link>}
+            {showWorkspaceActions && <nav aria-label="Hospital workspace" className="flex flex-wrap gap-2 border-t border-border px-5 py-3 sm:px-7">
+              {showReceptionActions && <Link href="/reception/register" className={primaryButton}>Find a patient</Link>}
+              {showReceptionActions && <Link href="/reception/admissions" className={secondaryButton}>Active admissions</Link>}
               {isDoctor && !reviewAdmissions && <Link href="/doctor/admission-requests" className={secondaryButton}>Admission requests</Link>}
               {isDoctor && !doctorAdmissions && <Link href="/doctor/admissions" className={secondaryButton}>Assigned admissions</Link>}
               {isWardStaff && !cleaningBeds && <Link href="/ward/beds" className={secondaryButton}>Beds awaiting cleaning</Link>}
-              {(dashboard || (isReceptionist && !inventory && !reception)) && (
+              {(dashboard || showReceptionActions) && (
                 <>
                   <Link href="/wards" className={secondaryButton}>Ward occupancy</Link>
                   <Link href="/beds" className={secondaryButton}>Bed availability</Link>
@@ -161,16 +176,10 @@ export function StaffWorkspace({ dashboard = false, inventory, wardId, bedFilter
               {reception === 'admission' && (
                 <Link href={{ pathname: '/beds', params: { status: 'AVAILABLE' } }} className={secondaryButton}>View available beds</Link>
               )}
-              {staffHospitals(session).length > 1 && (
-                <button type="button" disabled={pending} aria-expanded={picking} onClick={() => setPicking(!picking)} className="min-h-12 rounded-xl bg-primary px-4 font-semibold text-on-primary disabled:opacity-60">
-                  {picking ? 'Cancel hospital switch' : 'Switch hospital'}
-                </button>
-              )}
-              <button type="button" disabled={pending} onClick={signOut} className="min-h-12 rounded-xl border border-control px-4 font-semibold text-ink disabled:opacity-60">Sign out</button>
-            </div>
-            {picking && <StaffHospitalPicker session={session} pending={pending} onSelect={selectHospital} />}
-            {message && <p role="alert" className="text-sm text-secondary">{message}</p>}
-          </div>
+            </nav>}
+            {picking && <div className="border-t border-border p-5 sm:px-7"><StaffHospitalPicker session={session} pending={pending} onSelect={selectHospital} /></div>}
+            {message && <p role="alert" className="border-t border-border px-5 py-3 text-sm text-secondary sm:px-7">{message}</p>}
+          </header>
         )}
         {dashboard && context && isAdmin && (
           <HospitalDashboard key={context.hospitalId} hospitalId={context.hospitalId} />
